@@ -39,13 +39,13 @@ const workshops = listed("workshop");
     </p>
   </header>
 
-  <section class="home-section home-week" aria-labelledby="week-title">
-    <h2 id="week-title">The week</h2>
+  <section class="home-section home-week">
+    <h2>The week</h2>
     <WeekGlance />
   </section>
 
-  <section class="home-section" aria-labelledby="conferences-title">
-    <h2 id="conferences-title">Conferences</h2>
+  <section class="home-section">
+    <h2>Conferences</h2>
     <ul class="event-list">
       {conferences.map(({ event, copy, days }) => <li data-track={trackOf(event)}>
         <h3>
@@ -58,8 +58,8 @@ const workshops = listed("workshop");
     </ul>
   </section>
 
-  <section class="home-section" aria-labelledby="keynotes-title">
-    <h2 id="keynotes-title">Keynotes</h2>
+  <section class="home-section">
+    <h2>Keynotes</h2>
     <p>
       <a href={withBase("/program/keynote/")}>Tracy Camp</a>, of the Computing Research Association,
       speaks in plenary on Tuesday afternoon: a talk, then a panel on AI infrastructure for teaching
@@ -71,8 +71,8 @@ const workshops = listed("workshop");
     </p>
   </section>
 
-  <section class="home-section" aria-labelledby="workshops-title">
-    <h2 id="workshops-title">Workshops and tracks</h2>
+  <section class="home-section">
+    <h2>Workshops and tracks</h2>
     <ul class="event-list">
       {workshops.map(({ event, copy, days }) => <li data-track={trackOf(event)}>
         <h3>
@@ -84,8 +84,8 @@ const workshops = listed("workshop");
     </ul>
   </section>
 
-  <section class="home-section" aria-labelledby="coming-title">
-    <h2 id="coming-title">Coming to ACSW</h2>
+  <section class="home-section">
+    <h2>Coming to ACSW</h2>
     <p>
       <a href={REGISTRATION_URL}>Registration</a> is through the official ACSW site, which lists the
       fees for members, non-members, students and day visitors. Full registration includes the
@@ -98,8 +98,8 @@ const workshops = listed("workshop");
     </p>
   </section>
 
-  <section class="home-section" aria-labelledby="organisers-title">
-    <h2 id="organisers-title">Organisers</h2>
+  <section class="home-section">
+    <h2>Organisers</h2>
     <p>
       ACSW ’27 is hosted by the ANU School of Computing and the ANU School of Cybernetics, and
       sponsored by CORE and ACDICT. The general chairs are Ben Swift and Tony Hosking (ANU) and Mick

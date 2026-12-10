@@ -122,24 +122,39 @@
   color: var(--at-text);
 }
 
-.day-nav a[aria-current="true"] {
-  border-block-end-color: var(--at-primary);
-  color: var(--at-text);
-  font-weight: 700;
+/* The day being read. Where the browser tracks scroll targets itself, the
+   style follows it live; elsewhere the script's aria-current drives it. */
+@supports (scroll-target-group: auto) {
+  .day-nav ul {
+    scroll-target-group: auto;
+  }
+
+  .day-nav a:target-current {
+    border-block-end-color: var(--at-primary);
+    color: var(--at-text);
+    font-weight: 700;
+  }
+}
+
+@supports not (scroll-target-group: auto) {
+  .day-nav a[aria-current="true"] {
+    border-block-end-color: var(--at-primary);
+    color: var(--at-text);
+    font-weight: 700;
+  }
 }
 
 .day-nav-date {
   font-variant-numeric: tabular-nums;
 }
 
-/* Today gets a dot as well as its "Today" label in the day heading. */
+/* Today gets a dot (and hidden text saying so). Drawn as a border, which
+   survives forced-colours mode where a background wouldn't. */
 .day-nav a[data-today]::after {
   content: "";
-  inline-size: 0.45rem;
-  block-size: 0.45rem;
-  border-radius: 50%;
-  background: var(--at-primary);
   align-self: center;
+  border: 0.225rem solid var(--at-primary);
+  border-radius: 50%;
 }
 
 .filters {
@@ -177,7 +192,6 @@
 .chip:has(input:checked) {
   background: var(--acsw-tint-strong);
   border-color: var(--acsw-track);
-  font-weight: 600;
 }
 
 .chip:has(input:focus-visible) {
@@ -344,6 +358,10 @@
 }
 
 .slot.session {
+  display: grid;
+}
+
+.card {
   position: relative;
   box-sizing: border-box;
   padding: 0.45rem 0.7rem 0.55rem;
@@ -359,29 +377,30 @@
   color: var(--at-text);
 }
 
-/* The title's link covers the whole card; the room link sits above it. */
-.slot-title a {
+/* The title's link covers the whole card; other links sit above it, and
+   hover and focus are drawn on the card. */
+.card-link {
   color: inherit;
   text-decoration: none;
 }
 
-.slot-title a::after {
+.card-link::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.slot-title a:hover {
-  text-decoration: underline;
+.card a:not(.card-link) {
+  position: relative;
+  z-index: 1;
 }
 
-.slot-title a:focus-visible {
+.card:has(.card-link:hover) {
+  background: var(--acsw-tint-strong);
+}
+
+.card-link:focus-visible {
   outline: none;
-}
-
-.slot-title a:focus-visible::after {
-  outline: 2px solid var(--at-text);
-  outline-offset: 2px;
 }
 
 .slot-sub,
@@ -408,8 +427,6 @@
 }
 
 .slot-room {
-  position: relative;
-  z-index: 1;
   color: var(--at-text);
 }
 
@@ -467,19 +484,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* What's finished recedes; what's running stands out. */
-.slot.session[data-state="past"] {
+/* What's finished recedes; what's running stands out. Outlines, because a
+   box-shadow is dropped in forced-colours mode. */
+.slot[data-state="past"] .card {
   border-inline-start-color: var(--at-divider);
   background: none;
 }
 
-.slot.session[data-state="past"] :is(.slot-title, .slot-room) {
+.slot[data-state="past"] :is(.slot-title, .slot-room) {
   color: var(--at-text-secondary);
 }
 
-.slot.session[data-state="now"] {
+.slot[data-state="now"] .card {
   background: var(--acsw-tint-strong);
-  box-shadow: inset 0 0 0 1px var(--acsw-track);
+  outline: 1px solid var(--acsw-track);
+  outline-offset: -1px;
+}
+
+.card:has(.card-link:focus-visible) {
+  outline: 2px solid var(--at-text);
+  outline-offset: 2px;
 }
 
 /* Filtered-out sessions leave the agenda, and a start time with none left

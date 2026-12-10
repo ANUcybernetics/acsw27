@@ -164,9 +164,10 @@ function init(): void {
       const today = day.dataset.date === now.date;
       const flag = day.querySelector<HTMLElement>(".day-today");
       if (flag) flag.hidden = !today;
-      dayLinks
-        .find((a) => a.dataset.dayLink === day.dataset.day)
-        ?.toggleAttribute("data-today", today);
+      const link = dayLinks.find((a) => a.dataset.dayLink === day.dataset.day);
+      link?.toggleAttribute("data-today", today);
+      const label = link?.querySelector<HTMLElement>(".day-nav-today");
+      if (label) label.hidden = !today;
 
       // The line across today's timetable, to the nearest row.
       const table = day.querySelector<HTMLElement>(".timetable");
@@ -230,33 +231,43 @@ function init(): void {
     );
   }
 
-  // Mark the day being read in the day bar: the last day whose top has
-  // passed under the bar.
-  const bar = root.querySelector<HTMLElement>(".program-bar");
-  let queued = false;
-  function markCurrentDay(): void {
-    queued = false;
-    const line = (bar?.getBoundingClientRect().bottom ?? 0) + 48;
-    const current = days.findLast((day) => day.getBoundingClientRect().top <= line);
+  // Mark the day being read in the day bar. Browsers with scroll-target-group
+  // track it themselves and the script only mirrors it into aria-current;
+  // elsewhere an observer watches a thin band under the bar.
+  const markDay = (key: string | undefined): void => {
     for (const link of dayLinks) {
-      if (current && link.dataset.dayLink === current.dataset.day) {
+      if (key !== undefined && link.dataset.dayLink === key) {
         link.setAttribute("aria-current", "true");
       } else link.removeAttribute("aria-current");
     }
+  };
+  let spy: IntersectionObserver | undefined;
+  if (CSS.supports("scroll-target-group: auto")) {
+    const mirror = () =>
+      markDay(root.querySelector<HTMLElement>("[data-day-link]:target-current")?.dataset.dayLink);
+    mirror();
+    document.addEventListener("scrollend", mirror, { signal });
+  } else {
+    const inBand = new Set<string>();
+    spy = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!(entry.target instanceof HTMLElement)) continue;
+          const key = entry.target.dataset.day ?? "";
+          if (entry.isIntersecting) inBand.add(key);
+          else inBand.delete(key);
+        }
+        // Between two days nothing is in the band: keep the last mark.
+        const current = days.findLast((day) => inBand.has(day.dataset.day ?? ""));
+        if (current) markDay(current.dataset.day);
+      },
+      { rootMargin: "-20% 0px -79% 0px" },
+    );
+    for (const day of days) spy.observe(day);
   }
-  document.addEventListener(
-    "scroll",
-    () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(markCurrentDay);
-    },
-    { passive: true, signal },
-  );
 
   applyFilter();
   tick();
-  markCurrentDay();
   const timer = setInterval(tick, TICK_MS);
   document.addEventListener(
     "visibilitychange",
@@ -268,6 +279,7 @@ function init(): void {
 
   stop = () => {
     clearInterval(timer);
+    spy?.disconnect();
     controller.abort();
   };
 }

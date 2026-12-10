@@ -15,6 +15,9 @@ export default {
     "selector-class-pattern": null,
     "custom-property-pattern": null,
     // --- repo-specific deltas below ---
+    // :target-current (scroll-target-group) is newer than stylelint's list;
+    // site.css uses it behind @supports for the program's day bar.
+    "selector-pseudo-class-no-unknown": [true, { ignorePseudoClasses: ["target-current"] }],
   },
   overrides: [
     // Scoped <style> blocks in Astro components, via postcss-html.

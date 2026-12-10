@@ -73,7 +73,7 @@ const hourLabel = (minutes: number) => formatTime(minutes).replace(":00", "");
     data-start={dayStart}
     data-end={dayEnd}
   >
-    {rooms.map((room, i) => <p class="room-head" style={`--col:${i + 1}`}>
+    {rooms.map((room, i) => <p class="room-head" style={`--col:${i + 1}`} aria-hidden="true">
       {room.name}
       <span class="room-building">{buildingOf(room.key).short}</span>
     </p>)}
@@ -121,25 +121,27 @@ const hourLabel = (minutes: number) => formatTime(minutes).replace(":00", "");
                 data-room={slot.room.name}
                 style={`--col:${slot.column};--span:${slot.span};--row:${rowFor(slot.start, dayStart)};--row-end:${rowFor(slot.end, dayStart)}`}
               >
-                <h3 class="slot-title">
-                  <a href={eventHref(slot.event.key)}>{slot.title}</a>
-                </h3>
-                {subtitle(slot) && <p class="slot-sub">{subtitle(slot)}</p>}
-                <p class="slot-meta">
-                  <span class="slot-time">{formatRange(slot.start, slot.end)}</span>
-                  <a class="slot-room" href={roomHref(slot.room.key)}>{slot.room.name}</a>
-                </p>
-                {copy.get(slot.event.key)?.tentative && <p class="slot-flag">To be confirmed</p>}
-                {agendaFor(slot).length > 0 && <ol class="slot-agenda">
-                  {agendaFor(slot).map((item) => <li>
-                    <span class="agenda-time">{formatTime(item.minutes).slice(0, -3)}</span>
-                    <span>
-                      {item.who ? `${item.title}, ` : item.title}
-                      {item.who && <strong>{item.who}</strong>}
-                    </span>
-                  </li>)}
-                </ol>}
-                <p class="slot-now" hidden>On now</p>
+                <article class="card">
+                  <h3 class="slot-title">
+                    <a class="card-link" href={eventHref(slot.event.key)}>{slot.title}</a>
+                  </h3>
+                  {subtitle(slot) && <p class="slot-sub">{subtitle(slot)}</p>}
+                  <p class="slot-meta">
+                    <span class="slot-time">{formatRange(slot.start, slot.end)}</span>
+                    <a class="slot-room" href={roomHref(slot.room.key)}>{slot.room.name}</a>
+                  </p>
+                  {copy.get(slot.event.key)?.tentative && <p class="slot-flag">To be confirmed</p>}
+                  {agendaFor(slot).length > 0 && <ol class="slot-agenda">
+                    {agendaFor(slot).map((item) => <li>
+                      <span class="agenda-time">{formatTime(item.minutes).slice(0, -3)}</span>
+                      <span>
+                        {item.who ? `${item.title}, ` : item.title}
+                        {item.who && <strong>{item.who}</strong>}
+                      </span>
+                    </li>)}
+                  </ol>}
+                  <p class="slot-now" hidden>On now</p>
+                </article>
               </li>
             ),
           )}
@@ -155,9 +157,15 @@ const hourLabel = (minutes: number) => formatTime(minutes).replace(":00", "");
         class="slot session"
         data-track={item.event ? trackOf(item.event) : "plenary"}
       >
-        <h3 class="slot-title">
-          {item.event ? <a href={eventHref(item.event.key)}>{item.label}</a> : item.label}
-        </h3>
+        <article class="card">
+          <h3 class="slot-title">
+            {item.event ? (
+              <a class="card-link" href={eventHref(item.event.key)}>{item.label}</a>
+            ) : (
+              item.label
+            )}
+          </h3>
+        </article>
       </li>)}
     </ul>
   </div>}
