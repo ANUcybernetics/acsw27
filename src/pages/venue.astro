@@ -2,8 +2,7 @@
 import { withBase } from "astro-theme-university/url";
 import Layout from "../layouts/Layout.astro";
 import { schedule } from "../lib/program.ts";
-import { buildings } from "../lib/venue.ts";
-import { ACCOMMODATION_URL, VISITING_URL } from "../site-config";
+import { buildings, mapsLink } from "../lib/venue.ts";
 
 const roomName = (key: string) => schedule.rooms.find((r) => r.key === key)?.name ?? key;
 ---
@@ -18,15 +17,21 @@ const roomName = (key: string) => schedule.rooms.find((r) => r.key === key)?.nam
     six-minute walk apart.
   </p>
 
-  {buildings.map((building) => <section id={building.key} class="building" tabindex="-1">
+  {buildings.map((building) => <section id={building.key} class="place" tabindex="-1">
     <h2>{building.name}</h2>
+    <p class="place-address">{building.address}</p>
+    <p class="actions">
+      <a class="at-button" href={mapsLink(building)}
+        >Open in Maps<span class="visually-hidden">: {building.name}</span></a
+      >
+      <a class="at-button at-button--outline" href={building.campusMap}
+        >ANU campus map<span class="visually-hidden">: {building.name}</span></a
+      >
+    </p>
     <ul>
       {building.rooms.map((key) => <li>{roomName(key)}</li>)}
     </ul>
     {building.note && <p>{building.note}</p>}
-    {building.map && <p>
-      <a href={building.map}>Map of the {building.name}</a>
-    </p>}
   </section>)}
 
   <h2>In the rooms</h2>
@@ -37,15 +42,13 @@ const roomName = (key: string) => schedule.rooms.find((r) => r.key === key)?.nam
 
   <h2>Finding your way</h2>
   <p>
-    The <a href="https://www.anu.edu.au/maps">ANU campus map</a> shows both buildings. Student
-    volunteers direct people between them during the week. The
+    Student volunteers direct people between the two buildings during the week. The
     <a href={withBase("/program/")}>program</a> gives the room for every session.
   </p>
 
-  <h2>Getting to Canberra</h2>
+  <h2>Getting here</h2>
   <p>
-    The official ACSW site has <a href={VISITING_URL}>travel information for Canberra</a> and the
-    <a href={ACCOMMODATION_URL}>hotels with rates negotiated for ACSW</a>. The conference dinner is
-    at University House, on campus.
+    The <a href={withBase("/travel/")}>travel page</a> has the hotels with rates for ACSW and how to
+    get to Canberra and around it. The conference dinner is at University House, on campus.
   </p>
 </Layout>

@@ -3,8 +3,9 @@
 The program site for Australasian Computer Science Week 2027, held at the
 Australian National University in Canberra, 1–5 February 2027. It has a landing
 page, the program with every session's time and room, a page for each
-conference and workshop, and a venue page. Registration, fees and accommodation
-stay on the [official ACSW site](https://acsw.core.edu.au).
+conference and workshop, and venue, travel and registration pages. The fees,
+hotels and travel notes are copied from the
+[official ACSW site](https://acsw.core.edu.au), where bookings are made.
 
 It is a static [Astro](https://astro.build) site on
 [astro-theme-university](https://github.com/ANUcybernetics/astro-theme-university).

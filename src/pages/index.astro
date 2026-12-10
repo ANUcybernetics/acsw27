@@ -6,7 +6,7 @@ import Wordmark from "../components/Wordmark.astro";
 import Layout from "../layouts/Layout.astro";
 import { schedule } from "../lib/program.ts";
 import { sessionsFor, trackOf } from "../lib/schedule.ts";
-import { ACCOMMODATION_URL, OFFICIAL_SITE, REGISTRATION_URL } from "../site-config";
+import { ENQUIRIES } from "../site-config";
 
 const entries = new Map((await getCollection("events")).map((e) => [e.id, e.data]));
 
@@ -35,7 +35,9 @@ const workshops = listed("workshop");
     </p>
     <p class="home-actions">
       <a class="at-button at-button--large" href={withBase("/program/")}>See the program</a>
-      <a class="at-button at-button--large at-button--outline" href={REGISTRATION_URL}>Register</a>
+      <a class="at-button at-button--large at-button--outline" href={withBase("/register/")}
+        >Register</a
+      >
     </p>
   </header>
 
@@ -87,24 +89,35 @@ const workshops = listed("workshop");
   <section class="home-section">
     <h2>Coming to ACSW</h2>
     <p>
-      <a href={REGISTRATION_URL}>Registration</a> is through the official ACSW site, which lists the
-      fees for members, non-members, students and day visitors. Full registration includes the
-      conference dinner at University House on Tuesday evening.
+      <a href={withBase("/register/")}>Registration</a> for the week is $460 for CORE, ACDICT and
+      ACM members, $660 for non-members and $200 for students, early-career researchers and
+      retirees, with day rates for each. Full registration includes the conference dinner at
+      University House on Tuesday evening.
     </p>
     <p>
       The sessions are in two buildings on the ANU campus; the
-      <a href={withBase("/venue/")}>venue page</a> says which rooms are where. The official site
-      lists <a href={ACCOMMODATION_URL}>hotels with rates negotiated for ACSW</a>.
+      <a href={withBase("/venue/")}>venue page</a> says which rooms are where and opens each
+      building in your maps app. The <a href={withBase("/travel/")}>travel page</a> has the hotels
+      with rates for ACSW and how to get to Canberra.
     </p>
   </section>
 
   <section class="home-section">
-    <h2>Organisers</h2>
+    <h2>About ACSW</h2>
     <p>
-      ACSW ’27 is hosted by the ANU School of Computing and the ANU School of Cybernetics, and
-      sponsored by CORE and ACDICT. The general chairs are Ben Swift and Tony Hosking (ANU) and Mick
-      Hobbs (Deakin). Conference Design manages registration; contact them through the
-      <a href={OFFICIAL_SITE}>official ACSW site</a>.
+      ACSW is the annual gathering of computer science academics across Australasia: a week of
+      conferences and workshops attended by research students, academics and industry
+      representatives from Australia, New Zealand and beyond. Since 2025 it has been jointly
+      sponsored by <a href="https://www.core.edu.au/">CORE</a>, the association of university
+      computer science departments in Australia and New Zealand, and
+      <a href="https://acdict.edu.au/">ACDICT</a>, the association of the region’s deans of
+      computing.
+    </p>
+    <p>
+      ACSW ’27 is hosted by the ANU School of Computing and the ANU School of Cybernetics. The
+      general chairs are Ben Swift and Tony Hosking (ANU) and Mick Hobbs (Deakin). {ENQUIRIES.name}
+      manages the conference: <a href={`mailto:${ENQUIRIES.email}`}>{ENQUIRIES.email}</a> or
+      <a href={`tel:${ENQUIRIES.phone.replaceAll(" ", "")}`}>{ENQUIRIES.phone}</a>.
     </p>
   </section>
 </Layout>

@@ -1,7 +1,7 @@
 # ACSW ’27 site
 
 Static Astro site for Australasian Computer Science Week 2027: landing page,
-program, a page per event, venue. `README.md` covers running it and the
+program, a page per event, venue, travel, registration. `README.md` covers running it and the
 `?now=` preview.
 
 ## Data
@@ -14,8 +14,12 @@ program, a page per event, venue. `README.md` covers running it and the
   attendees here, and don't paste from the planning documents.
 - public copy is `src/content/events/<event key>.md`. A test fails when the
   schedule and the copy disagree about which events exist.
-- registration, fees, accommodation and travel are linked from the official
-  site (`src/site-config.ts`), not restated.
+- the fees on `/register/`, the hotels and transport notes on `/travel/` and
+  the registration details in `dandh.md` and `core.md` are copied from the
+  official site, [acsw.core.edu.au](https://acsw.core.edu.au). Check them
+  against it when it changes.
+- `src/lib/venue.ts` holds each building's address and map position, from the
+  ANU campus map.
 
 ## Code
 

@@ -1,0 +1,117 @@
+---
+import { withBase } from "astro-theme-university/url";
+import Layout from "../layouts/Layout.astro";
+import {
+  ENQUIRIES,
+  GROUP_REGISTER_URL,
+  HEADS_REGISTER_URL,
+  REGISTER_URL,
+  TERMS_URL,
+} from "../site-config";
+
+const fees = [
+  { who: "CORE, ACDICT or ACM member", full: 460, day: 240 },
+  { who: "Non-member", full: 660, day: 350 },
+  {
+    who: "Concession",
+    detail: "students, early-career researchers and retirees",
+    full: 200,
+    day: 120,
+  },
+];
+const dollars = (n: number) => `$${n}`;
+---
+
+<Layout
+  title="Register"
+  description="Registration fees for ACSW ’27, what each registration includes, and where to book."
+>
+  <h1>Register</h1>
+  <p class="lead">
+    Registration is in person, for the whole week or by the day. Conference Design takes the
+    bookings.
+  </p>
+  <p class="actions">
+    <a class="at-button at-button--large" href={REGISTER_URL}>Register</a>
+    <a class="at-button at-button--large at-button--outline" href={GROUP_REGISTER_URL}
+      >Register a group</a
+    >
+  </p>
+
+  <h2>Fees</h2>
+  <table class="fees">
+    <caption class="visually-hidden">
+      Registration fees in Australian dollars, including GST
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Registration</th>
+        <th scope="col">Full</th>
+        <th scope="col">One day</th>
+      </tr>
+    </thead>
+    <tbody>
+      {fees.map((fee) => <tr>
+        <th scope="row">
+          {fee.who}
+          {fee.detail && <span class="fees-detail">{fee.detail}</span>}
+        </th>
+        <td>{dollars(fee.full)}</td>
+        <td>{dollars(fee.day)}</td>
+      </tr>)}
+    </tbody>
+  </table>
+  <p>
+    Prices are in Australian dollars and include GST. The member rate is for staff and students of
+    <a href="https://www.core.edu.au/members">CORE member departments</a> and
+    <a href="https://acdict.edu.au/members/">ACDICT member institutions</a>, and for ACM members.
+  </p>
+
+  <h2>What’s included</h2>
+  <h3>Full registration</h3>
+  <ul>
+    <li>all conference sessions, Tuesday to Friday</li>
+    <li>a ticket to the conference dinner on Tuesday 2 February</li>
+    <li>morning tea, lunch and afternoon tea where the program lists them</li>
+  </ul>
+  <h3>Day registration</h3>
+  <ul>
+    <li>that day’s conference sessions</li>
+    <li>that day’s morning tea, lunch and afternoon tea where the program lists them</li>
+  </ul>
+  <p>Day registrants can buy a ticket to the conference dinner.</p>
+
+  <h2>Groups</h2>
+  <p>
+    A booking of five or more people gets 10% off the fees. An organisation can buy the
+    registrations up front, across any of the categories and on one invoice, and name the delegates
+    closer to the conference.
+  </p>
+
+  <h2>Heads and Professors meeting and the CORE AGM</h2>
+  <p>
+    The <a href={withBase("/program/dandh/")}>Heads and Professors meeting</a> on Monday and the
+    <a href={withBase("/program/core/")}>CORE annual general meeting</a> on Tuesday are free, with
+    <a href={HEADS_REGISTER_URL}>their own registration</a>. Attending the rest of ACSW needs a
+    conference registration as well.
+  </p>
+
+  <h2>Paying and cancelling</h2>
+  <p>
+    Pay by credit card, or by EFT within seven days of registering. Within 30 days of the
+    conference, payment is by credit card at the time of booking. A confirmation email carries the
+    tax invoice.
+  </p>
+  <p>
+    A cancellation within 90 days of the conference isn’t refunded, though someone else can attend
+    in your place. The <a href={TERMS_URL}>full terms and conditions</a> are on the official ACSW
+    site.
+  </p>
+
+  <h2>Questions</h2>
+  <p>
+    {ENQUIRIES.name} manages the conference:
+    <a href={`mailto:${ENQUIRIES.email}`}>{ENQUIRIES.email}</a> or
+    <a href={`tel:${ENQUIRIES.phone.replaceAll(" ", "")}`}>{ENQUIRIES.phone}</a>.
+  </p>
+</Layout>

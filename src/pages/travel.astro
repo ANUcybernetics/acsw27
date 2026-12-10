@@ -1,0 +1,85 @@
+---
+import { withBase } from "astro-theme-university/url";
+import Layout from "../layouts/Layout.astro";
+
+const hotels = [
+  {
+    name: "University House",
+    address: "1 Balmain Crescent, Acton",
+    where: "On the ANU campus, and where the conference dinner is held.",
+    rate: "Use the code UNIHOUSE for a discount on any room.",
+    href: "https://book-directonline.com/properties/anu-universityhousehotel?locale=en&currency=AUD",
+  },
+  {
+    name: "Novotel Canberra",
+    address: "65 Northbourne Avenue, Canberra",
+    where: "In the city centre, a seven- to ten-minute walk from the ANU.",
+    rate: "15% off the rate of the day for a standard queen room, through the link below.",
+    href: "https://all.accor.com/lien_externe.svlt?destination=2796&goto=rech_resa&currency=AUD&dayIn=31&monthIn=01&yearIn=2027&nightNb=2&adultNumber=1&preferredCode=BGPG&code_langue=gb",
+  },
+];
+
+const sights = [
+  [
+    "Australian National Botanic Gardens",
+    "56b23b0f3ed14ca745317ba5/australian-national-botanic-gardens",
+  ],
+  ["National Arboretum Canberra", "56b23b69266140594567e305/national-arboretum-canberra"],
+  ["Old Bus Depot Markets", "56b23aead5f1565045d7fb99/old-bus-depot-markets"],
+  ["Australian Parliament House", "56b23afa266140594567dc94/australian-parliament-house"],
+  ["National Gallery of Australia", "56b23b00d5f1565045d7fc6b/national-gallery-of-australia"],
+  ["Australian War Memorial", "56b23ad6266140594567db22/australian-war-memorial"],
+];
+---
+
+<Layout
+  title="Travel and accommodation"
+  description="Hotels with rates negotiated for ACSW ’27, and getting to and around Canberra."
+>
+  <h1>Travel and accommodation</h1>
+  <p class="lead">
+    ACSW ’27 is on the ANU campus in Acton, beside Canberra’s city centre. The
+    <a href={withBase("/venue/")}>venue page</a> has the buildings and rooms.
+  </p>
+
+  <h2>Where to stay</h2>
+  <p>Two hotels have reduced rates for ACSW attendees.</p>
+  {hotels.map((hotel) => <section class="place">
+    <h3>{hotel.name}</h3>
+    <p class="place-address">{hotel.address}</p>
+    <p>{hotel.where} {hotel.rate}</p>
+    <p>
+      <a class="at-button at-button--outline" href={hotel.href}>Book at {hotel.name}</a>
+    </p>
+  </section>)}
+
+  <h2>Getting to Canberra</h2>
+  <p>
+    <a href="https://www.canberraairport.com.au/">Canberra Airport</a> is about a 20-minute drive
+    from the city centre. The Rapid 3 bus runs between the airport and the City interchange every 15
+    minutes on weekdays and every 30 minutes at weekends; the
+    <a href="https://www.transport.act.gov.au/getting-around/journey-planner"
+      >Transport Canberra journey planner</a
+    >
+    has the times.
+  </p>
+
+  <h2>Getting around</h2>
+  <p>
+    Buses and light rail run every day, and rideshares, e-scooters and taxis are easy to find.
+    <a href="https://www.transport.act.gov.au/getting-around">Transport Canberra</a> covers fares
+    and routes. The city centre is a short walk from the campus.
+  </p>
+
+  <h2>While you’re here</h2>
+  <p>
+    VisitCanberra has a guide to
+    <a href="https://visitcanberra.com.au/food-and-drink">eating and drinking in Canberra</a>, and
+    pages for the places most visitors make time for:
+  </p>
+  <ul class="link-list">
+    {sights.map(([name, path]) => <li>
+      <a href={`https://visitcanberra.com.au/attractions/${path}`}>{name}</a>
+    </li>)}
+  </ul>
+</Layout>

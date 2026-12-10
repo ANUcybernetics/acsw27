@@ -3,6 +3,8 @@ title: CORE opening, AGM and awards
 summary:
   The official opening of ACSW, CORE’s annual general meeting and the CORE award
   presentations, then a talk from each award winner.
+url: https://cdesign.eventsair.com/2027-acsw/hods-profs-core-agm
+urlLabel: Register for the AGM
 agenda:
   - { day: tue, time: "08:30", title: Official opening }
   - {
@@ -39,3 +41,7 @@ agenda:
 ---
 
 These sessions are in plenary, with nothing else scheduled against them.
+
+The annual general meeting is free and open to everyone, in person or online,
+though registration is essential. Each paid-up CORE member has one voting
+representative.
