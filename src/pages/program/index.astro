@@ -32,10 +32,6 @@ const dayOfMonth = (iso: string) => Number(iso.slice(8));
   mainClass="program-page"
 >
   <h1>Program</h1>
-  <p class="lead">
-    Every session, with its time and room. Times are Canberra time (AEDT). The program is a draft
-    and will change as the sub-conferences publish their papers.
-  </p>
 
   <section class="now-next" hidden>
     <h2>Now and next</h2>
@@ -43,18 +39,27 @@ const dayOfMonth = (iso: string) => Number(iso.slice(8));
     <p class="now-next-today" hidden><a></a></p>
   </section>
 
+  <p class="program-note">
+    Times are Canberra time (AEDT). This is a draft: session details arrive as the sub-conferences
+    publish their papers.
+  </p>
+
   <div class="program" data-program>
     {/* Filtering needs script, so the form stays hidden until it runs. */}
     <form class="filters" hidden>
-      <div class="filters-chips" role="group" aria-labelledby="filters-label">
-        <span class="filters-label" id="filters-label">Show only</span>
-        {tracks.map((track) => <label class="chip" data-track={track.key}>
-          <input type="checkbox" name="track" value={track.key} />
-          {track.label}
-        </label>)}
+      <details class="filters-details">
+        <summary>Filter by track</summary>
+        <div class="filters-chips" role="group" aria-label="Tracks">
+          {tracks.map((track) => <label class="chip" data-track={track.key}>
+            <input type="checkbox" name="track" value={track.key} />
+            {track.label}
+          </label>)}
+        </div>
+      </details>
+      <div class="filters-active">
+        <p class="filters-status" role="status"></p>
         <button class="filters-reset" type="reset" hidden>Show everything</button>
       </div>
-      <p class="filters-status" role="status"></p>
     </form>
 
     <div class="program-bar">

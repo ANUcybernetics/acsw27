@@ -210,6 +210,9 @@ function init(): void {
 
   if (form) {
     form.hidden = false;
+    // Folded away on a phone; open where the timetable grid has room.
+    const details = form.querySelector("details");
+    if (details) details.open = matchMedia("(width >= 60rem)").matches;
     form.addEventListener(
       "change",
       () => {

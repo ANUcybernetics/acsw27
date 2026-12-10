@@ -20,6 +20,27 @@
   /* Height of one five-minute timetable row, and of the sticky day bar. */
   --acsw-slot: 0.5rem;
   --acsw-bar: 3.25rem;
+
+  /* The least a control measures across. A fingertip doesn't grow with the
+     font size, so this is in pixels. */
+  --acsw-target: 44px;
+}
+
+/* Phones: the theme's nav is padded for a desktop header, and sticky, so it
+   would hold an eighth of the screen. Tighten it. */
+@media (width < 40rem) {
+  :root {
+    --at-nav-height: 4.5rem;
+  }
+
+  .at-nav-inner {
+    padding-block: var(--at-spacing-md);
+  }
+
+  /* The theme's space above a page title is sized for a desktop page. */
+  .at-main > h1:first-child {
+    margin-block-start: var(--at-spacing-md);
+  }
 }
 
 /* The timetable needs room for six columns; prose on these pages is capped
@@ -38,6 +59,21 @@
 
 :root:has(.home-page) {
   --at-content-width: 64rem;
+}
+
+/* The home page opens with the wordmark at full size, so the nav's copy of it
+   is left out there. */
+:root:has(.home-page) .at-nav-brand {
+  visibility: hidden;
+}
+
+.program-page > h1 {
+  margin-block: 0 var(--at-spacing-sm);
+}
+
+.program-note {
+  font-size: var(--at-font-size-sm);
+  color: var(--at-text-secondary);
 }
 
 :is(.program-page, .home-page) > :is(h1, p, .now-next, .filters),
@@ -106,6 +142,7 @@
 }
 
 .day-nav a {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: center;
@@ -152,32 +189,44 @@
    survives forced-colours mode where a background wouldn't. */
 .day-nav a[data-today]::after {
   content: "";
-  align-self: center;
+  position: absolute;
+  inset-block-start: 0.3rem;
+  inset-inline-start: calc(50% - 0.225rem);
   border: 0.225rem solid var(--at-primary);
   border-radius: 50%;
 }
 
+/* The track filter is folded away until asked for (the script opens it where
+   there's room), so on a phone the days start sooner. */
 .filters {
-  margin-block: var(--at-spacing-md) var(--at-spacing-sm);
+  margin-block: var(--at-spacing-sm);
 }
 
-.filters-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--at-spacing-sm);
-}
-
-.filters-label {
+.filters-details > summary {
+  inline-size: fit-content;
+  padding-block: 0.6rem;
   font-size: var(--at-font-size-sm);
-  color: var(--at-text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Chips sit on a grid, so on a phone they make even rows of two or three
+   rather than a ragged wrap. */
+.filters-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--at-spacing-sm);
+  max-inline-size: 44rem;
+  padding-block-end: var(--at-spacing-sm);
 }
 
 .chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.3rem 0.7rem 0.3rem 0.5rem;
+  box-sizing: border-box;
+  min-block-size: var(--acsw-target);
+  padding: 0.3rem 0.5rem;
   border: 1px solid var(--at-divider);
   border-inline-start: 0.3rem solid var(--acsw-track);
   font-size: var(--at-font-size-sm);
@@ -199,22 +248,28 @@
   outline-offset: 2px;
 }
 
+.filters-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--at-spacing-md);
+  font-size: var(--at-font-size-sm);
+}
+
+.filters-status {
+  margin: 0;
+  color: var(--at-text-secondary);
+}
+
 .filters-reset {
-  padding: 0.3rem 0.5rem;
+  min-block-size: var(--acsw-target);
+  padding: 0;
   border: 0;
   background: none;
   color: var(--at-link);
   font: inherit;
-  font-size: var(--at-font-size-sm);
   text-decoration: underline;
   cursor: pointer;
-}
-
-.filters-status {
-  margin: var(--at-spacing-sm) 0 0;
-  min-block-size: 1.4em;
-  font-size: var(--at-font-size-sm);
-  color: var(--at-text-secondary);
 }
 
 /* ---------- Program: now and next ---------- */
@@ -222,7 +277,7 @@
 .now-next {
   box-sizing: border-box;
   margin-block: var(--at-spacing-md);
-  padding: var(--at-spacing-md) var(--at-spacing-lg);
+  padding: var(--at-spacing-md);
   border: 1px solid var(--at-divider);
   border-inline-start: 0.3rem solid var(--at-primary);
   background: var(--at-bg-alt);
@@ -255,7 +310,11 @@
   list-style: none;
 }
 
+/* Each row is one tap target: its link covers the row. */
 .now-next li {
+  position: relative;
+  box-sizing: border-box;
+  min-block-size: var(--acsw-target);
   padding-inline-start: 0.6rem;
   border-inline-start: 0.3rem solid var(--acsw-track, var(--at-divider));
   line-height: 1.35;
@@ -266,9 +325,30 @@
   color: var(--at-text);
 }
 
+.now-next li a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.now-next li a:focus-visible {
+  outline: none;
+}
+
+.now-next li:has(a:focus-visible) {
+  outline: 2px solid var(--at-text);
+  outline-offset: 2px;
+}
+
 .now-next-today {
-  margin: var(--at-spacing-md) 0 0;
+  margin: var(--at-spacing-sm) 0 0;
   font-size: var(--at-font-size-sm);
+}
+
+.now-next-today a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--acsw-target);
 }
 
 .now-next-detail {
@@ -323,23 +403,58 @@
   list-style: none;
 }
 
-/* Agenda view, the default: start times down the left, sessions beside them. */
+/* Agenda view, the default. On a phone each start time is a heading over
+   full-width sessions, and stays in view under the day bar while its sessions
+   scroll past. */
 .group,
 .evening {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  gap: 0 var(--at-spacing-md);
   padding-block: var(--at-spacing-sm);
   border-block-start: 1px solid var(--at-divider);
 }
 
 .group-time {
   margin: 0;
-  padding-block-start: 0.45rem;
+  padding-block: 0.35rem;
   font-size: var(--at-font-size-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+@container day (width < 36rem) {
+  .group > .group-time {
+    position: sticky;
+    inset-block-start: var(--acsw-bar);
+    z-index: 3;
+    background: var(--at-bg);
+  }
+
+  /* A break states its own times, so it needs no heading. */
+  .group:not(:has(.session)) > .group-time {
+    display: none;
+  }
+
+  .slot.break {
+    padding-block: 0.35rem;
+  }
+}
+
+/* With more room, the start times run down the left. */
+@container day (width >= 36rem) {
+  .group,
+  .evening {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0 var(--at-spacing-md);
+  }
+
+  .group-time {
+    padding-block: 0.45rem 0;
+  }
+
+  .slot.break {
+    padding-block-start: 0.45rem;
+  }
 }
 
 .group-slots {
@@ -426,7 +541,11 @@
   white-space: nowrap;
 }
 
+/* The padding widens what a finger can hit; the margin takes it back out of
+   the layout. */
 .slot-room {
+  margin: -0.75rem -0.5rem;
+  padding: 0.75rem 0.5rem;
   color: var(--at-text);
 }
 
@@ -475,7 +594,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.6rem;
-  padding-block-start: 0.45rem;
   font-size: var(--at-font-size-sm);
   color: var(--at-text-secondary);
 }
@@ -658,6 +776,12 @@
   font-size: var(--at-font-size-sm);
 }
 
+.event-back a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--acsw-target);
+}
+
 .event-title {
   padding-inline-start: var(--at-spacing-md);
   border-inline-start: 0.4rem solid var(--acsw-track);
@@ -705,26 +829,34 @@
   margin-block-start: var(--at-spacing-xl);
 }
 
+/* The week at a glance: one day after another on a phone, each with its
+   events as a row of chips; five columns of stacked bars when there's room. */
+.home-week {
+  container: week / inline-size;
+}
+
 .week {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: var(--at-spacing-lg) var(--at-spacing-md);
+  gap: var(--at-spacing-md);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .week-day {
-  padding-block-start: var(--at-spacing-sm);
   border-block-start: 0.2rem solid var(--at-text);
 }
 
 .week-day-title {
-  margin: 0 0 var(--at-spacing-sm);
+  margin: 0;
   font-size: var(--at-font-size-h4);
 }
 
 .week-day-title a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-block-size: var(--acsw-target);
   color: var(--at-text);
   text-decoration: none;
 }
@@ -739,28 +871,30 @@
 }
 
 .week-events {
-  display: grid;
-  gap: 0.3rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--at-font-size-sm);
 }
 
-.week-events li {
-  padding: 0.2rem 0.5rem;
+.week-events a {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: var(--acsw-target);
+  padding-inline: 0.7rem;
   border-inline-start: 0.3rem solid var(--acsw-track);
   background: var(--acsw-tint);
-}
-
-.week-events a {
   color: var(--at-text);
   font-weight: 600;
   text-decoration: none;
 }
 
 .week-events a:hover {
-  text-decoration: underline;
+  background: var(--acsw-tint-strong);
 }
 
 .week-evening,
@@ -771,9 +905,20 @@
   color: var(--at-text-secondary);
 }
 
+@container week (width >= 40rem) {
+  .week {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+
+  .week-events {
+    flex-direction: column;
+  }
+}
+
+/* Conferences and workshops: the whole entry is the link. */
 .event-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   gap: var(--at-spacing-lg);
   margin: 0;
   padding: 0;
@@ -781,6 +926,7 @@
 }
 
 .event-list li {
+  position: relative;
   padding-inline-start: var(--at-spacing-md);
   border-inline-start: 0.3rem solid var(--acsw-track);
 }
@@ -788,6 +934,21 @@
 .event-list h3 {
   margin: 0;
   font-size: var(--at-font-size-h3);
+}
+
+.event-list h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.event-list h3 a:focus-visible {
+  outline: none;
+}
+
+.event-list li:has(a:focus-visible) {
+  outline: 2px solid var(--at-text);
+  outline-offset: 2px;
 }
 
 .event-list p {
@@ -801,4 +962,46 @@
 
 .event-list-days {
   color: var(--at-text-secondary);
+}
+
+/* ---------- Register, travel and venue ---------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--at-spacing-md);
+}
+
+.fees :is(td, thead th:not(:first-child)) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fees tbody th {
+  font-weight: 600;
+  text-align: start;
+}
+
+.fees-detail {
+  display: block;
+  font-size: var(--at-font-size-sm);
+  font-weight: 400;
+  color: var(--at-text-secondary);
+}
+
+.place-address {
+  margin-block-start: calc(-1 * var(--at-spacing-sm));
+  color: var(--at-text-secondary);
+}
+
+/* A list that is all links: each gets a full-height row. */
+.link-list a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--acsw-target);
+}
+
+.event-sessions li {
+  padding-block: 0.35rem;
 }

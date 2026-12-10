@@ -27,6 +27,9 @@ program, a page per event, venue. `README.md` covers running it and the
 - one list per day drives both the agenda and the timetable grid
   (`DayTimetable.astro`); the switch is a container query in
   `src/styles/site.css`.
+- most visitors are on a phone, many of them at the conference. Design and
+  check every change at 390 px wide first; nothing may overflow at 320 px, and
+  a control is at least `--acsw-target` (44 px) high.
 - the site's own custom properties use the `--acsw-` prefix. The theme's
   build check rejects any `--at-*` name the theme doesn't define.
 - `src/assets/wordmark.svg` and `wordmark-dark.svg` are generated from the
