@@ -1,0 +1,346 @@
+{
+  "days": [
+    {
+      "key": "mon",
+      "label": "Monday",
+      "date": "2027-02-01"
+    },
+    {
+      "key": "tue",
+      "label": "Tuesday",
+      "date": "2027-02-02"
+    },
+    {
+      "key": "wed",
+      "label": "Wednesday",
+      "date": "2027-02-03"
+    },
+    {
+      "key": "thu",
+      "label": "Thursday",
+      "date": "2027-02-04"
+    },
+    {
+      "key": "fri",
+      "label": "Friday",
+      "date": "2027-02-05"
+    }
+  ],
+  "rooms": [
+    {
+      "key": "physics-aud",
+      "name": "Physics auditorium"
+    },
+    {
+      "key": "physics-sem",
+      "name": "Physics seminar room"
+    },
+    {
+      "key": "physics-board",
+      "name": "Physics board room"
+    },
+    {
+      "key": "finkel",
+      "name": "Finkel Theatre"
+    },
+    {
+      "key": "jcsmr-1",
+      "name": "JCSMR seminar room 1"
+    },
+    {
+      "key": "jcsmr-2",
+      "name": "JCSMR seminar room 2"
+    }
+  ],
+  "breaks": [
+    {
+      "label": "morning tea",
+      "start": "10:30",
+      "end": "11:00",
+      "days": [
+        "mon",
+        "thu",
+        "fri"
+      ]
+    },
+    {
+      "label": "morning tea",
+      "start": "10:00",
+      "end": "10:30",
+      "days": [
+        "tue",
+        "wed"
+      ]
+    },
+    {
+      "label": "lunch",
+      "start": "12:30",
+      "end": "13:30",
+      "days": [
+        "mon",
+        "wed",
+        "thu",
+        "fri"
+      ]
+    },
+    {
+      "label": "lunch",
+      "start": "11:50",
+      "end": "13:00",
+      "days": [
+        "tue"
+      ]
+    },
+    {
+      "label": "afternoon tea",
+      "start": "15:00",
+      "end": "15:30",
+      "days": [
+        "mon",
+        "wed",
+        "thu",
+        "fri"
+      ]
+    },
+    {
+      "label": "afternoon tea",
+      "start": "15:30",
+      "end": "16:00",
+      "days": [
+        "tue"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "key": "ace",
+      "label": "ACE",
+      "group": "conference",
+      "name": "Australasian Computing Education Conference"
+    },
+    {
+      "key": "aisc",
+      "label": "AISC",
+      "group": "conference",
+      "name": "Australasian Information Security Conference"
+    },
+    {
+      "key": "auspdc",
+      "label": "AusPDC",
+      "group": "conference",
+      "name": "Australasian Symposium on Parallel and Distributed Computing"
+    },
+    {
+      "key": "alis",
+      "label": "ALIS",
+      "group": "conference",
+      "name": "Adaptive Learning and Intelligent Systems"
+    },
+    {
+      "key": "itcsrec",
+      "label": "ITCSREC",
+      "group": "conference"
+    },
+    {
+      "key": "core",
+      "label": "CORE",
+      "group": "plenary",
+      "name": "opening, AGM and awards"
+    },
+    {
+      "key": "keynote",
+      "label": "Tracy Camp",
+      "group": "plenary",
+      "name": "keynote (Computing Research Association)"
+    },
+    {
+      "key": "dandh",
+      "label": "D&H",
+      "group": "plenary",
+      "name": "Heads and Professors meeting"
+    },
+    {
+      "key": "posters",
+      "label": "Posters",
+      "group": "plenary",
+      "name": "Joint poster session"
+    },
+    {
+      "key": "history",
+      "label": "History",
+      "group": "workshop",
+      "name": "Computing history track"
+    },
+    {
+      "key": "cysea",
+      "label": "CySEA",
+      "group": "workshop",
+      "name": "Cyber Security Education Australia educator workshop"
+    },
+    {
+      "key": "nocode",
+      "label": "No-code",
+      "group": "workshop",
+      "name": "No-code educational tools workshop"
+    },
+    {
+      "key": "panel",
+      "label": "AI & CS ed",
+      "group": "workshop",
+      "name": "How has AI changed computing?"
+    },
+    {
+      "key": "emcr",
+      "label": "EMCR",
+      "group": "workshop",
+      "name": "Early and mid-career researcher workshop"
+    }
+  ],
+  "sessions": [
+    {
+      "day": "mon",
+      "room": "physics-sem",
+      "start": "13:30",
+      "end": "17:00",
+      "event": "dandh"
+    },
+    {
+      "day": "tue",
+      "room": "physics-aud",
+      "start": "08:30",
+      "end": "10:00",
+      "event": "core",
+      "label": "Opening and AGM"
+    },
+    {
+      "day": "tue",
+      "room": "physics-aud",
+      "start": "10:30",
+      "end": "11:50",
+      "event": "core",
+      "label": "Award talks"
+    },
+    {
+      "day": "tue",
+      "room": "physics-aud",
+      "start": "13:00",
+      "end": "14:00",
+      "event": "keynote"
+    },
+    {
+      "day": "tue",
+      "room": "physics-aud",
+      "start": "14:00",
+      "end": "17:30",
+      "event": "ace"
+    },
+    {
+      "day": "tue",
+      "room": "finkel",
+      "start": "14:00",
+      "end": "17:30",
+      "event": "panel"
+    },
+    {
+      "day": "tue",
+      "room": "jcsmr-1",
+      "start": "14:00",
+      "end": "17:30",
+      "event": "cysea"
+    },
+    {
+      "day": "wed",
+      "room": "physics-aud",
+      "start": "09:00",
+      "end": "10:00",
+      "event": "core",
+      "label": "Teaching awards"
+    },
+    {
+      "day": "wed",
+      "room": "physics-aud",
+      "start": "10:30",
+      "end": "17:00",
+      "event": "ace"
+    },
+    {
+      "day": "wed",
+      "room": "physics-sem",
+      "start": "10:30",
+      "end": "17:00",
+      "event": "history"
+    },
+    {
+      "day": "wed",
+      "room": "physics-board",
+      "start": "10:30",
+      "end": "17:00",
+      "event": "auspdc"
+    },
+    {
+      "day": "wed",
+      "room": "finkel",
+      "start": "10:30",
+      "end": "17:00",
+      "event": "aisc"
+    },
+    {
+      "day": "wed",
+      "room": "jcsmr-1",
+      "start": "13:30",
+      "end": "17:00",
+      "event": "nocode"
+    },
+    {
+      "day": "wed",
+      "room": "jcsmr-2",
+      "start": "10:30",
+      "end": "17:00",
+      "event": "itcsrec"
+    },
+    {
+      "day": "thu",
+      "room": "physics-aud",
+      "start": "09:00",
+      "end": "17:00",
+      "event": "ace"
+    },
+    {
+      "day": "thu",
+      "room": "physics-board",
+      "start": "09:00",
+      "end": "17:00",
+      "event": "alis"
+    },
+    {
+      "day": "thu",
+      "room": "finkel",
+      "start": "09:00",
+      "end": "17:00",
+      "event": "aisc"
+    },
+    {
+      "day": "thu",
+      "room": "jcsmr-2",
+      "start": "13:30",
+      "end": "17:00",
+      "event": "emcr"
+    }
+  ],
+  "evening": [
+    {
+      "day": "mon",
+      "label": "Heads and Professors dinner",
+      "event": "dandh"
+    },
+    {
+      "day": "tue",
+      "label": "Conference dinner, University House Great Hall, with Alan Finkel’s keynote"
+    },
+    {
+      "day": "wed",
+      "label": "Joint poster session and drinks",
+      "event": "posters"
+    }
+  ]
+}

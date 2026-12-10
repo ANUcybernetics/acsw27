@@ -1,0 +1,51 @@
+---
+import { withBase } from "astro-theme-university/url";
+import Layout from "../layouts/Layout.astro";
+import { schedule } from "../lib/program.ts";
+import { buildings } from "../lib/venue.ts";
+import { ACCOMMODATION_URL, VISITING_URL } from "../site-config";
+
+const roomName = (key: string) => schedule.rooms.find((r) => r.key === key)?.name ?? key;
+---
+
+<Layout
+  title="Venue"
+  description="Where ACSW ’27 happens: the two buildings on the ANU campus in Canberra, and the rooms in each."
+>
+  <h1>Venue</h1>
+  <p class="lead">
+    ACSW ’27 is on the Australian National University’s Acton campus in Canberra, in two buildings a
+    six-minute walk apart.
+  </p>
+
+  {buildings.map((building) => <section id={building.key} class="building" tabindex="-1">
+    <h2>{building.name}</h2>
+    <ul>
+      {building.rooms.map((key) => <li>{roomName(key)}</li>)}
+    </ul>
+    {building.note && <p>{building.note}</p>}
+    {building.map && <p>
+      <a href={building.map}>Map of the {building.name}</a>
+    </p>}
+  </section>)}
+
+  <h2>In the rooms</h2>
+  <p>
+    Every room has a projection screen. Presenters bring their own laptop, and a student volunteer
+    in each room helps with connecting it.
+  </p>
+
+  <h2>Finding your way</h2>
+  <p>
+    The <a href="https://www.anu.edu.au/maps">ANU campus map</a> shows both buildings. Student
+    volunteers direct people between them during the week. The
+    <a href={withBase("/program/")}>program</a> gives the room for every session.
+  </p>
+
+  <h2>Getting to Canberra</h2>
+  <p>
+    The official ACSW site has <a href={VISITING_URL}>travel information for Canberra</a> and the
+    <a href={ACCOMMODATION_URL}>hotels with rates negotiated for ACSW</a>. The conference dinner is
+    at University House, on campus.
+  </p>
+</Layout>

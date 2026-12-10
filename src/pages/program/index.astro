@@ -1,0 +1,81 @@
+---
+import { getCollection } from "astro:content";
+import DayTimetable, { type EventCopy } from "../../components/DayTimetable.astro";
+import Layout from "../../layouts/Layout.astro";
+import { schedule } from "../../lib/program.ts";
+import { filterTracks, planDay, sessionsFor } from "../../lib/schedule.ts";
+import { toMinutes } from "../../lib/time.ts";
+
+const entries = await getCollection("events");
+const copy = new Map<string, EventCopy>(entries.map((e) => [e.id, e.data]));
+const plans = schedule.days.map((day) => planDay(schedule, day.key));
+const tracks = filterTracks(schedule);
+
+// A running-order item outside its event's sessions would never be drawn.
+for (const entry of entries) {
+  const sessions = sessionsFor(schedule, entry.id);
+  for (const item of entry.data.agenda) {
+    const at = toMinutes(item.time);
+    if (!sessions.some((s) => s.day.key === item.day && at >= s.start && at < s.end)) {
+      throw new Error(
+        `${entry.id}.md: agenda item "${item.title}" (${item.day} ${item.time}) is outside the event's sessions`,
+      );
+    }
+  }
+}
+const dayOfMonth = (iso: string) => Number(iso.slice(8));
+---
+
+<Layout
+  title="Program"
+  description="The ACSW ’27 program, day by day: every session with its time and room."
+  mainClass="program-page"
+>
+  <h1>Program</h1>
+  <p class="lead">
+    Every session, with its time and room. Times are Canberra time (AEDT). The program is a draft
+    and will change as the sub-conferences publish their papers.
+  </p>
+
+  <section class="now-next" aria-labelledby="now-next-title" hidden>
+    <h2 id="now-next-title">Now and next</h2>
+    <div class="now-next-lists"></div>
+    <p class="now-next-today" hidden><a></a></p>
+  </section>
+
+  <div class="program" data-program>
+    {/* Filtering needs script, so the form stays hidden until it runs. */}
+    <form class="filters" hidden>
+      <div class="filters-chips" role="group" aria-labelledby="filters-label">
+        <span class="filters-label" id="filters-label">Show only</span>
+        {tracks.map((track) => <label class="chip" data-track={track.key}>
+          <input type="checkbox" name="track" value={track.key} />
+          {track.label}
+        </label>)}
+        <button class="filters-reset" type="reset" hidden>Show everything</button>
+      </div>
+      <p class="filters-status" role="status"></p>
+    </form>
+
+    <div class="program-bar">
+      <nav class="day-nav" aria-label="Days">
+        <ul>
+          {plans.map(({ day }) => <li>
+            <a href={`#${day.key}`} data-day-link={day.key}>
+              <span class="day-nav-name">{day.label.slice(0, 3)}</span>
+              <span class="day-nav-date">{dayOfMonth(day.date)}</span>
+            </a>
+          </li>)}
+        </ul>
+      </nav>
+    </div>
+
+    {plans.map((plan) => (
+      <DayTimetable plan={plan} copy={copy} />
+    ))}
+  </div>
+</Layout>
+
+<script>
+  import "../../scripts/program.ts";
+</script>

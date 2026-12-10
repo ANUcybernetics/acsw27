@@ -1,0 +1,28 @@
+---
+import BaseLayout from "astro-theme-university/layouts/BaseLayout.astro";
+import { SITE_DESCRIPTION, siteConfig } from "../site-config";
+import "../styles/site.css";
+
+interface Props {
+  /** Page title; the site name is appended. Omit on the home page. */
+  title?: string;
+  description?: string;
+  /** Extra classes for the theme's `<main>`. */
+  mainClass?: string;
+}
+
+const { title, description = SITE_DESCRIPTION, mainClass } = Astro.props;
+const fullTitle = title
+  ? `${title} | ${siteConfig.name}`
+  : `${siteConfig.name}: Australasian Computer Science Week`;
+---
+
+<BaseLayout
+  {...siteConfig}
+  title={fullTitle}
+  description={description}
+  search={false}
+  mainAttrs={mainClass ? { class: mainClass } : {}}
+>
+  <slot />
+</BaseLayout>

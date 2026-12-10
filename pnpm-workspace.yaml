@@ -1,0 +1,18 @@
+# pnpm build-script approval. Sharp's install script falls through to a source
+# build when a system libvips is present; skip it and rely on the prebuilt
+# @img/sharp-* platform binary at runtime.
+allowBuilds:
+  esbuild: true
+  sharp: false
+
+# Name patterns, not name@version: lets us adopt newly published Astro releases
+# on day one.
+minimumReleaseAgeExclude:
+  - astro
+  - "@astrojs/*"
+
+overrides:
+  # css-select (via svgo, linkedom and the link checker's node-html-parser)
+  # holds css-what below 8.1.0, where GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942
+  # and GHSA-9j36-46c5-8qff are fixed. Drop once css-select allows >=8.1.0.
+  css-what: ^8.1.0

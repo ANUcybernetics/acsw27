@@ -1,0 +1,776 @@
+/* Site styles for ACSW ’27, built on the theme's --at-* tokens. The site's own
+   custom properties take the --acsw- prefix: the theme's token checker treats
+   an unknown --at-* name as an error. */
+
+:root {
+  /* One colour per track, as a bar and a faint tint behind dark text, so the
+     text contrast never depends on the hue. Light and dark pairs. */
+  --acsw-track-ace: light-dark(oklch(50% 0.16 258deg), oklch(78% 0.11 258deg));
+  --acsw-track-aisc: light-dark(oklch(50% 0.17 22deg), oklch(78% 0.11 22deg));
+  --acsw-track-auspdc: light-dark(oklch(50% 0.13 152deg), oklch(78% 0.12 152deg));
+  --acsw-track-alis: light-dark(oklch(50% 0.17 308deg), oklch(78% 0.11 308deg));
+  --acsw-track-itcsrec: light-dark(oklch(50% 0.1 205deg), oklch(78% 0.09 205deg));
+  --acsw-track-plenary: var(--at-primary);
+  --acsw-track-workshop: light-dark(oklch(50% 0.02 75deg), oklch(75% 0.02 75deg));
+
+  /* Height of one five-minute timetable row, and of the sticky day bar. */
+  --acsw-slot: 0.5rem;
+  --acsw-bar: 3.25rem;
+}
+
+/* The timetable needs room for six columns; prose on these pages is capped
+   back to a readable measure below. On the program page the day bar is the
+   sticky navigation, so the site nav scrolls away: two stacked bars would take
+   a fifth of a phone screen. Zeroing the theme's nav height keeps its anchor
+   offsets right. */
+:root:has(.program-page) {
+  --at-content-width: 80rem;
+  --at-nav-height: 0rem;
+}
+
+:root:has(.program-page) .at-nav {
+  position: static;
+}
+
+:root:has(.home-page) {
+  --at-content-width: 64rem;
+}
+
+:is(.program-page, .home-page) > :is(h1, p, .now-next, .filters),
+.home-section > :is(h2, p) {
+  max-inline-size: 44rem;
+}
+
+/* A track a new event key has no colour for falls back to the neutral one.
+   The tint is stronger in dark mode, where 11% of a hue is barely visible. */
+[data-track] {
+  --acsw-track: var(--acsw-track-workshop);
+  --acsw-tint: light-dark(
+    color-mix(in oklab, var(--acsw-track) 11%, var(--at-bg)),
+    color-mix(in oklab, var(--acsw-track) 22%, var(--at-bg))
+  );
+  --acsw-tint-strong: light-dark(
+    color-mix(in oklab, var(--acsw-track) 22%, var(--at-bg)),
+    color-mix(in oklab, var(--acsw-track) 36%, var(--at-bg))
+  );
+}
+
+[data-track="ace"] {
+  --acsw-track: var(--acsw-track-ace);
+}
+
+[data-track="aisc"] {
+  --acsw-track: var(--acsw-track-aisc);
+}
+
+[data-track="auspdc"] {
+  --acsw-track: var(--acsw-track-auspdc);
+}
+
+[data-track="alis"] {
+  --acsw-track: var(--acsw-track-alis);
+}
+
+[data-track="itcsrec"] {
+  --acsw-track: var(--acsw-track-itcsrec);
+}
+
+[data-track="plenary"] {
+  --acsw-track: var(--acsw-track-plenary);
+}
+
+/* ---------- Program: day bar and filters ---------- */
+
+.program-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 50;
+  background: var(--at-bg);
+  border-block-end: 1px solid var(--at-divider);
+}
+
+.day-nav ul {
+  display: flex;
+  max-inline-size: 30rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-nav li {
+  flex: 1;
+}
+
+.day-nav a {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35em;
+  box-sizing: border-box;
+  block-size: var(--acsw-bar);
+  padding: 0.9rem 0.25rem 0;
+  border-block-end: 0.2rem solid transparent;
+  color: var(--at-text-secondary);
+  text-decoration: none;
+}
+
+.day-nav a:hover {
+  color: var(--at-text);
+}
+
+.day-nav a[aria-current="true"] {
+  border-block-end-color: var(--at-primary);
+  color: var(--at-text);
+  font-weight: 700;
+}
+
+.day-nav-date {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Today gets a dot as well as its "Today" label in the day heading. */
+.day-nav a[data-today]::after {
+  content: "";
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+  background: var(--at-primary);
+  align-self: center;
+}
+
+.filters {
+  margin-block: var(--at-spacing-md) var(--at-spacing-sm);
+}
+
+.filters-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--at-spacing-sm);
+}
+
+.filters-label {
+  font-size: var(--at-font-size-sm);
+  color: var(--at-text-secondary);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.5rem;
+  border: 1px solid var(--at-divider);
+  border-inline-start: 0.3rem solid var(--acsw-track);
+  font-size: var(--at-font-size-sm);
+  cursor: pointer;
+}
+
+.chip input {
+  margin: 0;
+  accent-color: var(--acsw-track);
+}
+
+.chip:has(input:checked) {
+  background: var(--acsw-tint-strong);
+  border-color: var(--acsw-track);
+  font-weight: 600;
+}
+
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--at-text);
+  outline-offset: 2px;
+}
+
+.filters-reset {
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--at-link);
+  font: inherit;
+  font-size: var(--at-font-size-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.filters-status {
+  margin: var(--at-spacing-sm) 0 0;
+  min-block-size: 1.4em;
+  font-size: var(--at-font-size-sm);
+  color: var(--at-text-secondary);
+}
+
+/* ---------- Program: now and next ---------- */
+
+.now-next {
+  box-sizing: border-box;
+  margin-block: var(--at-spacing-md);
+  padding: var(--at-spacing-md) var(--at-spacing-lg);
+  border: 1px solid var(--at-divider);
+  border-inline-start: 0.3rem solid var(--at-primary);
+  background: var(--at-bg-alt);
+}
+
+.now-next h2 {
+  margin: 0 0 var(--at-spacing-sm);
+  font-size: var(--at-font-size-h4);
+  color: var(--at-text);
+}
+
+.now-next-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--at-spacing-md) var(--at-spacing-xl);
+}
+
+.now-next h3 {
+  margin: 0 0 var(--at-spacing-xs);
+  font-size: var(--at-font-size-sm);
+  font-weight: 600;
+  color: var(--at-text-secondary);
+}
+
+.now-next ul {
+  display: grid;
+  gap: var(--at-spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.now-next li {
+  padding-inline-start: 0.6rem;
+  border-inline-start: 0.3rem solid var(--acsw-track, var(--at-divider));
+  line-height: 1.35;
+}
+
+.now-next li a {
+  font-weight: 600;
+  color: var(--at-text);
+}
+
+.now-next-today {
+  margin: var(--at-spacing-md) 0 0;
+  font-size: var(--at-font-size-sm);
+}
+
+.now-next-detail {
+  display: block;
+  font-size: var(--at-font-size-sm);
+  color: var(--at-text-secondary);
+}
+
+/* ---------- Program: a day ---------- */
+
+.day {
+  container: day / inline-size;
+  margin-block-start: var(--at-spacing-xl);
+  scroll-margin-block-start: calc(var(--acsw-bar) + var(--at-spacing-sm));
+}
+
+.day:focus {
+  outline: none;
+}
+
+.day-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--at-spacing-md);
+  margin-block: 0 var(--at-spacing-md);
+}
+
+.day-today,
+.slot-now,
+.slot-flag {
+  font-size: var(--at-font-size-xs);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.day-today {
+  padding-inline: 0.5rem;
+  background: var(--at-primary);
+  color: var(--at-on-primary);
+}
+
+.day-empty {
+  color: var(--at-text-secondary);
+}
+
+.groups,
+.group-slots,
+.slot-agenda,
+.event-agenda {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Agenda view, the default: start times down the left, sessions beside them. */
+.group,
+.evening {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0 var(--at-spacing-md);
+  padding-block: var(--at-spacing-sm);
+  border-block-start: 1px solid var(--at-divider);
+}
+
+.group-time {
+  margin: 0;
+  padding-block-start: 0.45rem;
+  font-size: var(--at-font-size-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.group-slots {
+  display: grid;
+  gap: var(--at-spacing-sm);
+}
+
+.room-head,
+.hour,
+.now-line {
+  display: none;
+}
+
+.slot {
+  scroll-margin-block-start: calc(var(--acsw-bar) + var(--at-spacing-sm));
+}
+
+.slot.session {
+  position: relative;
+  box-sizing: border-box;
+  padding: 0.45rem 0.7rem 0.55rem;
+  border-inline-start: 0.3rem solid var(--acsw-track);
+  background: var(--acsw-tint);
+  line-height: 1.35;
+}
+
+.slot-title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--at-text);
+}
+
+/* The title's link covers the whole card; the room link sits above it. */
+.slot-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.slot-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.slot-title a:hover {
+  text-decoration: underline;
+}
+
+.slot-title a:focus-visible {
+  outline: none;
+}
+
+.slot-title a:focus-visible::after {
+  outline: 2px solid var(--at-text);
+  outline-offset: 2px;
+}
+
+.slot-sub,
+.slot-meta,
+.slot-flag,
+.slot-now {
+  margin: 0.15rem 0 0;
+  font-size: var(--at-font-size-sm);
+}
+
+.slot-sub {
+  color: var(--at-text-secondary);
+}
+
+.slot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+}
+
+.slot-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.slot-room {
+  position: relative;
+  z-index: 1;
+  color: var(--at-text);
+}
+
+.slot-flag {
+  color: var(--at-text-secondary);
+}
+
+.slot-now {
+  inline-size: fit-content;
+  padding-inline: 0.5rem;
+  background: var(--at-text);
+  color: var(--at-bg);
+}
+
+.slot-agenda,
+.event-agenda {
+  display: grid;
+  gap: 0.15rem;
+  font-size: var(--at-font-size-sm);
+}
+
+.slot-agenda {
+  margin-block-start: 0.4rem;
+  padding-block-start: 0.4rem;
+  border-block-start: 1px solid color-mix(in oklab, var(--acsw-track) 35%, transparent);
+}
+
+.slot-agenda li,
+.event-agenda li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.event-agenda li {
+  grid-template-columns: 5rem minmax(0, 1fr);
+}
+
+.agenda-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--at-text-secondary);
+}
+
+.slot.break {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  padding-block-start: 0.45rem;
+  font-size: var(--at-font-size-sm);
+  color: var(--at-text-secondary);
+}
+
+.break-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* What's finished recedes; what's running stands out. */
+.slot.session[data-state="past"] {
+  border-inline-start-color: var(--at-divider);
+  background: none;
+}
+
+.slot.session[data-state="past"] :is(.slot-title, .slot-room) {
+  color: var(--at-text-secondary);
+}
+
+.slot.session[data-state="now"] {
+  background: var(--acsw-tint-strong);
+  box-shadow: inset 0 0 0 1px var(--acsw-track);
+}
+
+/* Filtered-out sessions leave the agenda, and a start time with none left
+   goes with them. */
+@container day (width < 52rem) {
+  .slot[data-off] {
+    display: none;
+  }
+
+  .group:not(:has(.slot:not([data-off]))) {
+    display: none;
+  }
+}
+
+/* Timetable view: the same list items, placed on a rooms-by-time grid. */
+@container day (width >= 52rem) {
+  .timetable {
+    display: grid;
+    grid-template-columns: 3.25rem repeat(var(--cols), minmax(0, 1fr));
+    grid-template-rows: auto repeat(var(--rows), minmax(var(--acsw-slot), auto));
+    column-gap: 0.3rem;
+  }
+
+  .groups,
+  .group,
+  .group-slots {
+    display: contents;
+  }
+
+  .group-time {
+    display: none;
+  }
+
+  .room-head {
+    display: block;
+    position: sticky;
+    inset-block-start: var(--acsw-bar);
+    z-index: 5;
+    grid-row: 1;
+    grid-column: calc(var(--col) + 1);
+    margin: 0;
+    padding-block: var(--at-spacing-sm);
+    background: var(--at-bg);
+    font-size: var(--at-font-size-sm);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .room-building {
+    display: block;
+    font-weight: 400;
+    color: var(--at-text-secondary);
+  }
+
+  .hour {
+    display: block;
+    position: relative;
+    grid-row: calc(var(--row) + 1);
+    grid-column: 1 / -1;
+    align-self: start;
+    block-size: 0;
+    border-block-start: 1px solid var(--at-divider);
+  }
+
+  .hour span {
+    position: absolute;
+    inset-block-start: 0.2rem;
+    inset-inline-start: 0;
+    font-size: var(--at-font-size-xs);
+    color: var(--at-text-secondary);
+    white-space: nowrap;
+  }
+
+  .slot.session {
+    z-index: 1;
+    grid-row: calc(var(--row) + 1) / calc(var(--row-end) + 1);
+    grid-column: calc(var(--col) + 1) / span var(--span);
+    margin-block: 1px;
+  }
+
+  .slot-sub {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /* Breaks band across every room, over the sessions that run through them. */
+  .slot.break {
+    z-index: 2;
+    grid-row: calc(var(--row) + 1) / calc(var(--row-end) + 1);
+    grid-column: 2 / -1;
+    align-items: center;
+    padding: 0 0.7rem;
+    border-block: 1px solid var(--at-divider);
+    background: var(--at-bg-alt);
+  }
+
+  .now-line:not([hidden]) {
+    display: block;
+    z-index: 4;
+    grid-row: calc(var(--row) + 1);
+    grid-column: 2 / -1;
+    align-self: start;
+    block-size: 0;
+    border-block-start: 2px solid var(--at-error);
+    translate: 0 calc(var(--offset, 0) * var(--acsw-slot));
+    pointer-events: none;
+  }
+
+  .now-line::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -0.3rem;
+    inset-block-start: calc(-0.3rem - 1px);
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-radius: 50%;
+    background: var(--at-error);
+  }
+
+  /* The grid keeps its shape under a filter: other tracks fade in place. */
+  .slot.session[data-off] {
+    opacity: 0.28;
+  }
+
+  .evening {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: 0 0.3rem;
+    margin-block-start: var(--at-spacing-sm);
+    border-block-start: 0;
+  }
+
+  .evening .group-time {
+    display: block;
+    font-size: var(--at-font-size-xs);
+    font-weight: 400;
+    color: var(--at-text-secondary);
+  }
+
+  .evening .group-slots {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Event pages ---------- */
+
+.event-back {
+  margin-block-end: 0;
+  font-size: var(--at-font-size-sm);
+}
+
+.event-title {
+  padding-inline-start: var(--at-spacing-md);
+  border-inline-start: 0.4rem solid var(--acsw-track);
+}
+
+.event-flag {
+  font-weight: 600;
+}
+
+.event-session-label {
+  color: var(--at-text-secondary);
+}
+
+/* ---------- Home ---------- */
+
+.home-hero {
+  padding-block: var(--at-spacing-lg) var(--at-spacing-xl);
+}
+
+.home-wordmark {
+  inline-size: min(100%, 34rem);
+  margin: 0 0 var(--at-spacing-lg);
+}
+
+.home-when {
+  margin: 0 0 var(--at-spacing-md);
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.home-intro {
+  max-inline-size: 38rem;
+  color: var(--at-text-secondary);
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--at-spacing-md);
+  margin-block-start: var(--at-spacing-lg);
+}
+
+.home-section {
+  margin-block-start: var(--at-spacing-xl);
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--at-spacing-lg) var(--at-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-day {
+  padding-block-start: var(--at-spacing-sm);
+  border-block-start: 0.2rem solid var(--at-text);
+}
+
+.week-day-title {
+  margin: 0 0 var(--at-spacing-sm);
+  font-size: var(--at-font-size-h4);
+}
+
+.week-day-title a {
+  color: var(--at-text);
+  text-decoration: none;
+}
+
+.week-day-title a:hover {
+  text-decoration: underline;
+}
+
+.week-day-date {
+  font-weight: 400;
+  color: var(--at-text-secondary);
+}
+
+.week-events {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--at-font-size-sm);
+}
+
+.week-events li {
+  padding: 0.2rem 0.5rem;
+  border-inline-start: 0.3rem solid var(--acsw-track);
+  background: var(--acsw-tint);
+}
+
+.week-events a {
+  color: var(--at-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.week-events a:hover {
+  text-decoration: underline;
+}
+
+.week-evening,
+.week-empty {
+  margin: var(--at-spacing-sm) 0 0;
+  font-size: var(--at-font-size-sm);
+  line-height: 1.4;
+  color: var(--at-text-secondary);
+}
+
+.event-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--at-spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-list li {
+  padding-inline-start: var(--at-spacing-md);
+  border-inline-start: 0.3rem solid var(--acsw-track);
+}
+
+.event-list h3 {
+  margin: 0;
+  font-size: var(--at-font-size-h3);
+}
+
+.event-list p {
+  margin: 0.25rem 0 0;
+  font-size: var(--at-font-size-sm);
+}
+
+.event-list-name {
+  font-weight: 600;
+}
+
+.event-list-days {
+  color: var(--at-text-secondary);
+}

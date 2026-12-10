@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from "astro:content";
+import { withBase } from "astro-theme-university/url";
+import Layout from "../../layouts/Layout.astro";
+import { schedule } from "../../lib/program.ts";
+import { formatDate, sessionsFor, trackOf } from "../../lib/schedule.ts";
+import { formatRange, formatTime, toMinutes } from "../../lib/time.ts";
+import { buildingOf } from "../../lib/venue.ts";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("events");
+  return entries.map((entry) => ({ params: { event: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, summary, people, url, urlLabel, tentative, agenda } = entry.data;
+const { Content } = await render(entry);
+
+const event = schedule.events.find((e) => e.key === entry.id);
+if (!event) throw new Error(`src/content/events/${entry.id}.md matches no event in the schedule`);
+
+const sessions = sessionsFor(schedule, event.key);
+const evenings = schedule.evening
+  .filter((e) => e.event === event.key)
+  .map((e) => schedule.days.find((d) => d.key === e.day))
+  .filter((d) => d !== undefined);
+const dayByKey = new Map(schedule.days.map((d) => [d.key, d]));
+const agendaDays = Map.groupBy(agenda, (item) => item.day);
+---
+
+<Layout title={title} description={summary}>
+  <p class="event-back"><a href={withBase("/program/")}>Program</a></p>
+  <h1 class="event-title" data-track={trackOf(event)}>{title}</h1>
+  <p class="lead">{summary}</p>
+  {tentative && <p class="event-flag">To be confirmed.</p>}
+
+  <h2>When and where</h2>
+  <ul class="event-sessions">
+    {sessions.map((s) => <li>
+      <a href={withBase(`/program/#${s.id}`)}>{formatDate(s.day)}</a>,{" "}
+      {formatRange(s.start, s.end)},{" "}
+      <a href={withBase(`/venue/#${buildingOf(s.room.key).key}`)}>{s.room.name}</a>
+      {s.title !== event.label && <span class="event-session-label"> ({s.title})</span>}
+    </li>)}
+    {evenings.map((day) => <li>
+      <a href={withBase(`/program/#${day.key}`)}>{formatDate(day)}</a>, evening
+    </li>)}
+  </ul>
+
+  <Content />
+
+  {agenda.length > 0 && (
+    <>
+      <h2>Running order</h2>
+      {[...agendaDays].map(([dayKey, items]) => (
+        <>
+          <h3>{dayByKey.get(dayKey)?.label}</h3>
+          <ol class="event-agenda">
+            {items.map((item) => <li>
+              <span class="agenda-time">{formatTime(toMinutes(item.time))}</span>
+              <span>
+                {item.who ? `${item.title}, ` : item.title}
+                {item.who && <strong>{item.who}</strong>}
+              </span>
+            </li>)}
+          </ol>
+        </>
+      ))}
+    </>
+  )}
+
+  {people && (
+    <>
+      <h2>Organisers</h2>
+      <p>{people}</p>
+    </>
+  )}
+
+  {url && <p>
+    <a class="at-button" href={url}>{urlLabel ?? `Visit the ${event.label} site`}</a>
+  </p>}
+</Layout>

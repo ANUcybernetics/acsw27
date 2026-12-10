@@ -1,0 +1,33 @@
+---
+// The week on one screen: for each day, what runs in the daytime and what's
+// on in the evening. Derived from the schedule, so it can't disagree with it.
+import { withBase } from "astro-theme-university/url";
+import { schedule } from "../lib/program.ts";
+import { planDay, type ProgramEvent, trackOf } from "../lib/schedule.ts";
+
+const days = schedule.days.map((day) => {
+  const plan = planDay(schedule, day.key);
+  const events = new Map<string, ProgramEvent>();
+  for (const slot of plan.slots)
+    if (slot.kind === "session") events.set(slot.event.key, slot.event);
+  return { day, events: [...events.values()], evening: plan.evening };
+});
+const dayOfMonth = (iso: string) => Number(iso.slice(8));
+---
+
+<ol class="week">
+  {days.map(({ day, events, evening }) => <li class="week-day">
+    <h3 class="week-day-title">
+      <a href={withBase(`/program/#${day.key}`)}>
+        {day.label} <span class="week-day-date">{dayOfMonth(day.date)}</span>
+      </a>
+    </h3>
+    {events.length === 0 && evening.length === 0 && <p class="week-empty">To be announced</p>}
+    {events.length > 0 && <ul class="week-events">
+      {events.map((event) => <li data-track={trackOf(event)}>
+        <a href={withBase(`/program/${event.key}/`)}>{event.label}</a>
+      </li>)}
+    </ul>}
+    {evening.map((item) => <p class="week-evening">{item.label}</p>)}
+  </li>)}
+</ol>

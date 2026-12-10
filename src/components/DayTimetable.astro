@@ -1,0 +1,164 @@
+---
+// One day of the program. A single list drives both views: an agenda grouped
+// by start time on a narrow page, and a rooms-by-time grid on a wide one,
+// where the same items are placed by the custom properties set here.
+import { withBase } from "astro-theme-university/url";
+import type { DayPlan, SessionSlot } from "../lib/schedule.ts";
+import { formatDate, trackOf } from "../lib/schedule.ts";
+import { formatRange, formatTime, rowFor, SLOT_MINUTES, toMinutes } from "../lib/time.ts";
+import { buildingOf } from "../lib/venue.ts";
+
+export interface EventCopy {
+  title: string;
+  tentative: boolean;
+  agenda: { day: string; time: string; title: string; who?: string }[];
+}
+
+interface Props {
+  plan: DayPlan;
+  copy: Map<string, EventCopy>;
+}
+
+const { plan, copy } = Astro.props;
+const { day, rooms, groups, evening } = plan;
+const dayStart = plan.start ?? 0;
+const dayEnd = plan.end ?? 0;
+const rows = (dayEnd - dayStart) / SLOT_MINUTES;
+
+const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const eventHref = (key: string) => withBase(`/program/${key}/`);
+const roomHref = (key: string) => withBase(`/venue/#${buildingOf(key).key}`);
+
+// What sits under a card's title: the event a labelled session belongs to, or
+// the full name behind a short label.
+function subtitle(slot: SessionSlot): string | undefined {
+  const full = slot.subtitle ?? copy.get(slot.event.key)?.title;
+  return full && full !== slot.title ? capitalise(full) : undefined;
+}
+
+const agendaFor = (slot: SessionSlot) =>
+  (copy.get(slot.event.key)?.agenda ?? [])
+    .filter((item) => item.day === day.key)
+    .map((item) => ({ ...item, minutes: toMinutes(item.time) }))
+    .filter((item) => item.minutes >= slot.start && item.minutes < slot.end);
+
+const firstHour = Math.ceil(dayStart / 60) * 60;
+const hours = Array.from(
+  { length: Math.max(0, Math.floor((dayEnd - 1 - firstHour) / 60) + 1) },
+  (_, i) => firstHour + i * 60,
+);
+const hourLabel = (minutes: number) => formatTime(minutes).replace(":00", "");
+---
+
+<section
+  class="day"
+  id={day.key}
+  data-day={day.key}
+  data-date={day.date}
+  data-label={day.label}
+  tabindex="-1"
+>
+  <h2 class="day-title">
+    {formatDate(day)}
+    <span class="day-today" hidden>Today</span>
+  </h2>
+
+  {groups.length === 0 && evening.length === 0 && <p class="day-empty">
+    Nothing is scheduled for {day.label} yet.
+  </p>}
+
+  {groups.length > 0 && <div
+    class="timetable"
+    style={`--cols:${rooms.length};--rows:${rows}`}
+    data-start={dayStart}
+    data-end={dayEnd}
+  >
+    {rooms.map((room, i) => <p class="room-head" style={`--col:${i + 1}`}>
+      {room.name}
+      <span class="room-building">{buildingOf(room.key).short}</span>
+    </p>)}
+    {hours.map((minutes) => <div
+      class="hour"
+      style={`--row:${rowFor(minutes, dayStart)}`}
+      aria-hidden="true"
+    >
+      <span>{hourLabel(minutes)}</span>
+    </div>)}
+    <div class="now-line" aria-hidden="true" hidden />
+
+    <ol class="groups">
+      {groups.map((group) => <li
+        class="group"
+        data-kind={group.slots.every((s) => s.kind === "break") ? "break" : "sessions"}
+      >
+        <p class="group-time">{formatTime(group.start)}</p>
+        <ul class="group-slots">
+          {group.slots.map((slot) =>
+            slot.kind === "break" ? (
+              <li
+                class="slot break"
+                id={slot.id}
+                data-kind="break"
+                data-date={day.date}
+                data-start={slot.start}
+                data-end={slot.end}
+                data-title={capitalise(slot.title)}
+                style={`--row:${rowFor(slot.start, dayStart)};--row-end:${rowFor(slot.end, dayStart)}`}
+              >
+                <span class="break-title">{capitalise(slot.title)}</span>
+                <span class="break-time">{formatRange(slot.start, slot.end)}</span>
+              </li>
+            ) : (
+              <li
+                class="slot session"
+                id={slot.id}
+                data-kind="session"
+                data-track={trackOf(slot.event)}
+                data-date={day.date}
+                data-start={slot.start}
+                data-end={slot.end}
+                data-title={slot.title}
+                data-room={slot.room.name}
+                style={`--col:${slot.column};--span:${slot.span};--row:${rowFor(slot.start, dayStart)};--row-end:${rowFor(slot.end, dayStart)}`}
+              >
+                <h3 class="slot-title">
+                  <a href={eventHref(slot.event.key)}>{slot.title}</a>
+                </h3>
+                {subtitle(slot) && <p class="slot-sub">{subtitle(slot)}</p>}
+                <p class="slot-meta">
+                  <span class="slot-time">{formatRange(slot.start, slot.end)}</span>
+                  <a class="slot-room" href={roomHref(slot.room.key)}>{slot.room.name}</a>
+                </p>
+                {copy.get(slot.event.key)?.tentative && <p class="slot-flag">To be confirmed</p>}
+                {agendaFor(slot).length > 0 && <ol class="slot-agenda">
+                  {agendaFor(slot).map((item) => <li>
+                    <span class="agenda-time">{formatTime(item.minutes).slice(0, -3)}</span>
+                    <span>
+                      {item.who ? `${item.title}, ` : item.title}
+                      {item.who && <strong>{item.who}</strong>}
+                    </span>
+                  </li>)}
+                </ol>}
+                <p class="slot-now" hidden>On now</p>
+              </li>
+            ),
+          )}
+        </ul>
+      </li>)}
+    </ol>
+  </div>}
+
+  {evening.length > 0 && <div class="evening">
+    <p class="group-time">Evening</p>
+    <ul class="group-slots">
+      {evening.map((item) => <li
+        class="slot session"
+        data-track={item.event ? trackOf(item.event) : "plenary"}
+      >
+        <h3 class="slot-title">
+          {item.event ? <a href={eventHref(item.event.key)}>{item.label}</a> : item.label}
+        </h3>
+      </li>)}
+    </ul>
+  </div>}
+</section>

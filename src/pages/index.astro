@@ -1,0 +1,110 @@
+---
+import { getCollection } from "astro:content";
+import { withBase } from "astro-theme-university/url";
+import WeekGlance from "../components/WeekGlance.astro";
+import Wordmark from "../components/Wordmark.astro";
+import Layout from "../layouts/Layout.astro";
+import { schedule } from "../lib/program.ts";
+import { sessionsFor, trackOf } from "../lib/schedule.ts";
+import { ACCOMMODATION_URL, OFFICIAL_SITE, REGISTRATION_URL } from "../site-config";
+
+const entries = new Map((await getCollection("events")).map((e) => [e.id, e.data]));
+
+// "Wednesday and Thursday", from the days an event has sessions on.
+function daysOf(eventKey: string): string {
+  const labels = [...new Set(sessionsFor(schedule, eventKey).map((s) => s.day.label))];
+  return new Intl.ListFormat("en-AU", { type: "conjunction" }).format(labels);
+}
+
+const listed = (group: string) =>
+  schedule.events
+    .filter((e) => e.group === group)
+    .map((event) => ({ event, copy: entries.get(event.key), days: daysOf(event.key) }))
+    .filter((item) => item.copy !== undefined);
+const conferences = listed("conference");
+const workshops = listed("workshop");
+---
+
+<Layout mainClass="home-page">
+  <header class="home-hero">
+    <h1 class="home-wordmark"><Wordmark /></h1>
+    <p class="home-when">1–5 February 2027<br /> Australian National University, Canberra</p>
+    <p class="home-intro">
+      The 50th Australasian Computer Science Week brings the region’s computing research and
+      education conferences together for a week on the ANU campus.
+    </p>
+    <p class="home-actions">
+      <a class="at-button at-button--large" href={withBase("/program/")}>See the program</a>
+      <a class="at-button at-button--large at-button--outline" href={REGISTRATION_URL}>Register</a>
+    </p>
+  </header>
+
+  <section class="home-section home-week" aria-labelledby="week-title">
+    <h2 id="week-title">The week</h2>
+    <WeekGlance />
+  </section>
+
+  <section class="home-section" aria-labelledby="conferences-title">
+    <h2 id="conferences-title">Conferences</h2>
+    <ul class="event-list">
+      {conferences.map(({ event, copy, days }) => <li data-track={trackOf(event)}>
+        <h3>
+          <a href={withBase(`/program/${event.key}/`)}>{event.label}</a>
+        </h3>
+        <p class="event-list-name">{copy?.title}</p>
+        <p>{copy?.summary}</p>
+        <p class="event-list-days">{days}</p>
+      </li>)}
+    </ul>
+  </section>
+
+  <section class="home-section" aria-labelledby="keynotes-title">
+    <h2 id="keynotes-title">Keynotes</h2>
+    <p>
+      <a href={withBase("/program/keynote/")}>Tracy Camp</a>, of the Computing Research Association,
+      speaks in plenary on Tuesday afternoon: a talk, then a panel on AI infrastructure for teaching
+      and research.
+    </p>
+    <p>
+      Alan Finkel speaks at the conference dinner on Tuesday evening: “Coexisting with AI, from the
+      perspective of an AI conscientious objector”.
+    </p>
+  </section>
+
+  <section class="home-section" aria-labelledby="workshops-title">
+    <h2 id="workshops-title">Workshops and tracks</h2>
+    <ul class="event-list">
+      {workshops.map(({ event, copy, days }) => <li data-track={trackOf(event)}>
+        <h3>
+          <a href={withBase(`/program/${event.key}/`)}>{copy?.title}</a>
+        </h3>
+        <p>{copy?.summary}</p>
+        <p class="event-list-days">{copy?.tentative ? `${days}, to be confirmed` : days}</p>
+      </li>)}
+    </ul>
+  </section>
+
+  <section class="home-section" aria-labelledby="coming-title">
+    <h2 id="coming-title">Coming to ACSW</h2>
+    <p>
+      <a href={REGISTRATION_URL}>Registration</a> is through the official ACSW site, which lists the
+      fees for members, non-members, students and day visitors. Full registration includes the
+      conference dinner at University House on Tuesday evening.
+    </p>
+    <p>
+      The sessions are in two buildings on the ANU campus; the
+      <a href={withBase("/venue/")}>venue page</a> says which rooms are where. The official site
+      lists <a href={ACCOMMODATION_URL}>hotels with rates negotiated for ACSW</a>.
+    </p>
+  </section>
+
+  <section class="home-section" aria-labelledby="organisers-title">
+    <h2 id="organisers-title">Organisers</h2>
+    <p>
+      ACSW ’27 is hosted by the ANU School of Computing and the ANU School of Cybernetics, and
+      sponsored by CORE and ACDICT. The general chairs are Ben Swift and Tony Hosking (ANU) and Mick
+      Hobbs (Deakin). Conference Design manages registration; contact them through the
+      <a href={OFFICIAL_SITE}>official ACSW site</a>.
+    </p>
+  </section>
+</Layout>
