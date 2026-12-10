@@ -1,8 +1,7 @@
 ---
 title: Adaptive Learning and Intelligent Systems Conference
-summary:
-  Research in modern AI methods, from deep learning and reinforcement learning
-  to generative AI and large language models.
+summary: Research in modern AI methods, including deep learning, reinforcement
+  learning, generative AI and large language models.
 people: Thommen Karimpanal (Deakin)
 url: https://sites.google.com/view/alis2027
 ---

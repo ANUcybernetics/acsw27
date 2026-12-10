@@ -1,6 +1,6 @@
 // Schema and pure helpers for the program data. No data import here, so the
-// sync script, the tests and the browser bundle can all reuse it; `program.ts`
-// binds it to `src/data/schedule.json`.
+// sync script and the tests can reuse it; `program.ts` binds it to
+// `src/data/schedule.json`.
 import { z } from "astro/zod";
 import { SLOT_MINUTES, toMinutes } from "./time.ts";
 
