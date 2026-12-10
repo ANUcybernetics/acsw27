@@ -69,6 +69,7 @@ const dayOfMonth = (iso: string) => Number(iso.slice(8));
             <a href={`#${day.key}`} data-day-link={day.key}>
               <span class="day-nav-name">{day.label.slice(0, 3)}</span>
               <span class="day-nav-date">{dayOfMonth(day.date)}</span>
+              <span class="day-nav-today visually-hidden" hidden>(today)</span>
             </a>
           </li>)}
         </ul>
