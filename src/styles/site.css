@@ -13,6 +13,10 @@
   --acsw-track-plenary: var(--at-primary);
   --acsw-track-workshop: light-dark(oklch(50% 0.02 75deg), oklch(75% 0.02 75deg));
 
+  /* The wordmark has no crest to centre on the content rule, so it sits
+     flush with it. */
+  --at-logo-offset-x: 0px;
+
   /* Height of one five-minute timetable row, and of the sticky day bar. */
   --acsw-slot: 0.5rem;
   --acsw-bar: 3.25rem;

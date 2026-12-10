@@ -1,6 +1,8 @@
 import { anuBranding } from "astro-theme-anu";
 import { defineSiteConfig } from "astro-theme-university/types";
 import favicon from "./assets/favicon.svg";
+import logoDark from "./assets/wordmark-dark.svg";
+import logo from "./assets/wordmark.svg";
 
 /** The official ACSW site, run by Conference Design: registration, fees and
  *  accommodation live there and are linked, never copied. */
@@ -15,6 +17,8 @@ export const SITE_DESCRIPTION =
 export const siteConfig = defineSiteConfig({
   name: "ACSW ’27",
   favicon,
+  logo,
+  logoDark,
   links: [
     { text: "Program", href: "/program/" },
     { text: "Venue", href: "/venue/" },

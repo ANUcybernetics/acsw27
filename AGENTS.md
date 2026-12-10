@@ -29,6 +29,8 @@ program, a page per event, venue. `README.md` covers running it and the
   `src/styles/site.css`.
 - the site's own custom properties use the `--acsw-` prefix. The theme's
   build check rejects any `--at-*` name the theme doesn't define.
+- `src/assets/wordmark.svg` and `wordmark-dark.svg` are generated from the
+  planning repo's letterhead template: `scripts/wordmark.typ` has the command.
 - times are Canberra time (`Australia/Sydney`), whatever the visitor's device
   is set to.
 

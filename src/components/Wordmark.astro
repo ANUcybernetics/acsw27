@@ -1,51 +1,32 @@
 ---
-// The ACSW ’27 wordmark as live text, matching the planning documents: the
-// small line is stretched to the width of "ACSW’27" above it. `textLength`
-// does the stretching, so the two lines stay flush while the font loads.
-interface Props {
-  class?: string;
-}
-
-const { class: className } = Astro.props;
-// Advance width of "ACSW’27" in Public Sans Bold at 100 units with -1 tracking.
-const WIDTH = 444;
+// The ACSW ’27 wordmark, inlined so its two inks follow the theme's colours in
+// light and dark mode. The artwork is generated: see scripts/wordmark.typ.
+import artwork from "../assets/wordmark.svg?raw";
 ---
 
-<svg
-  class:list={["wordmark", className]}
-  viewBox={`0 0 ${WIDTH} 126`}
+<span
+  class="wordmark"
   role="img"
   aria-label="ACSW ’27: Australasian Computer Science Week"
->
-  <text class="wordmark-main" x="0" y="80" textLength={WIDTH} lengthAdjust="spacing">
-    ACSW<tspan class="wordmark-year">’27</tspan>
-  </text>
-  <text class="wordmark-sub" x="0" y="118" textLength={WIDTH} lengthAdjust="spacing">
-    AUSTRALASIAN COMPUTER SCIENCE WEEK
-  </text>
-</svg>
+  set:html={artwork}
+/>
 
 <style>
   .wordmark {
     display: block;
+  }
+
+  .wordmark :global(svg) {
+    display: block;
     inline-size: 100%;
     block-size: auto;
-    font-family: var(--at-font-body);
   }
 
-  .wordmark-main {
-    font-size: 100px;
-    font-weight: 700;
+  .wordmark :global([fill="#000000"]) {
     fill: var(--at-text);
   }
 
-  .wordmark-year {
+  .wordmark :global([fill="#be830e"]) {
     fill: var(--at-primary);
-  }
-
-  .wordmark-sub {
-    font-size: 20px;
-    font-weight: 500;
-    fill: var(--at-text);
   }
 </style>
