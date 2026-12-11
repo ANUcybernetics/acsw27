@@ -249,6 +249,13 @@
       "event": "cysea"
     },
     {
+      "day": "tue",
+      "room": "physics-sem",
+      "start": "14:00",
+      "end": "17:30",
+      "event": "history"
+    },
+    {
       "day": "wed",
       "room": "physics-aud",
       "start": "09:00",
