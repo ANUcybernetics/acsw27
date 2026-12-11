@@ -256,6 +256,14 @@
       "event": "history"
     },
     {
+      "day": "tue",
+      "room": "physics-board",
+      "start": "11:00",
+      "end": "17:00",
+      "event": "itcsrec",
+      "label": "ITCSREC workshop"
+    },
+    {
       "day": "wed",
       "room": "physics-aud",
       "start": "09:00",
