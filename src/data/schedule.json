@@ -316,6 +316,13 @@
       "event": "ace"
     },
     {
+      "day": "fri",
+      "room": "physics-aud",
+      "start": "09:00",
+      "end": "17:00",
+      "event": "ace"
+    },
+    {
       "day": "thu",
       "room": "physics-board",
       "start": "09:00",
