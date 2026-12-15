@@ -188,12 +188,6 @@
       "label": "AI & CS ed",
       "group": "workshop",
       "name": "How has AI changed computing?"
-    },
-    {
-      "key": "emcr",
-      "label": "EMCR",
-      "group": "workshop",
-      "name": "Early and mid-career researcher workshop"
     }
   ],
   "sessions": [
@@ -239,14 +233,15 @@
       "room": "finkel",
       "start": "14:00",
       "end": "17:30",
-      "event": "panel"
+      "event": "cysea"
     },
     {
       "day": "tue",
       "room": "jcsmr-1",
       "start": "14:00",
       "end": "17:30",
-      "event": "cysea"
+      "event": "panel",
+      "label": "AI & CS ed (rooms 1 and 2)"
     },
     {
       "day": "tue",
@@ -333,13 +328,6 @@
       "start": "09:00",
       "end": "17:00",
       "event": "aisc"
-    },
-    {
-      "day": "thu",
-      "room": "jcsmr-2",
-      "start": "13:30",
-      "end": "17:00",
-      "event": "emcr"
     }
   ],
   "evening": [
