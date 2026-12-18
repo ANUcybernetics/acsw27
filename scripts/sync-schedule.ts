@@ -5,9 +5,9 @@
 // The planning repo's `program/schedule.json` is the one source for days,
 // rooms, bookings and times, and the event program files it names (such as
 // `program/events/ace.yaml`) for sessions, chairs and papers. This writes an
-// allow-list of their fields to `src/data/schedule.json`; the committee-facing
-// blurbs, capacities and notes stay behind. Public descriptions live in
-// `src/content/events/`.
+// allow-list of their fields to `src/data/schedule.json`; drafts and the
+// committee-facing blurbs, capacities and notes stay behind. Public
+// descriptions live in `src/content/events/`.
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "astro/zod";
@@ -58,6 +58,7 @@ const sourceSchema = z.object({
       group: z.string(),
       name: z.string().optional(),
       program: z.string().optional(),
+      draft: z.boolean().optional(),
     }),
   ),
   bookings: z.array(
@@ -68,6 +69,7 @@ const sourceSchema = z.object({
       end: z.string(),
       event: z.string(),
       label: z.string().optional(),
+      draft: z.boolean().optional(),
     }),
   ),
   evening: z.array(
@@ -76,6 +78,7 @@ const sourceSchema = z.object({
       label: z.string(),
       detail: z.string().optional(),
       event: z.string().optional(),
+      draft: z.boolean().optional(),
     }),
   ),
 });
@@ -107,7 +110,14 @@ const programSchema = z.object({
 
 const raw = sourceSchema.parse(JSON.parse(readFileSync(source, "utf-8")));
 
-const listed: Session[] = raw.events.flatMap((e) => {
+// A draft is in the planning PDF but not yet public. A draft event takes its
+// bookings, sessions and evening entries with it.
+const drafts = new Set(raw.events.filter((e) => e.draft).map((e) => e.key));
+const published = (item: { draft?: boolean; event?: string }): boolean =>
+  !item.draft && !(item.event !== undefined && drafts.has(item.event));
+const events = raw.events.filter((e) => !e.draft);
+
+const listed: Session[] = events.flatMap((e) => {
   if (!e.program) return [];
   const file = path.resolve(path.dirname(source), e.program);
   const program = programSchema.parse(parseYaml(readFileSync(file, "utf-8")));
@@ -132,7 +142,7 @@ const listed: Session[] = raw.events.flatMap((e) => {
   });
 });
 
-const bookings: Session[] = raw.bookings.map((s) => ({
+const bookings: Session[] = raw.bookings.filter(published).map((s) => ({
   day: s.day,
   room: s.room,
   start: s.start,
@@ -152,14 +162,14 @@ const picked: Schedule = scheduleSchema.parse({
     .filter((r) => r.bookable !== false)
     .map((r) => ({ key: r.key, name: text(r.name) })),
   breaks: raw.breaks.map((b) => ({ ...b, label: text(b.label) })),
-  events: raw.events.map((e) => ({
+  events: events.map((e) => ({
     key: e.key,
     label: text(e.label),
     group: e.group,
     name: optional(e.name),
   })),
   sessions: placed.sessions,
-  evening: raw.evening.map((e) => ({
+  evening: raw.evening.filter(published).map((e) => ({
     day: e.day,
     label: text(e.detail ? `${e.label}, ${e.detail}` : e.label),
     event: e.event,
