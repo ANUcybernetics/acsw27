@@ -70,7 +70,14 @@ const sourceSchema = z.object({
       label: z.string().optional(),
     }),
   ),
-  evening: z.array(z.object({ day: z.string(), label: z.string(), event: z.string().optional() })),
+  evening: z.array(
+    z.object({
+      day: z.string(),
+      label: z.string(),
+      detail: z.string().optional(),
+      event: z.string().optional(),
+    }),
+  ),
 });
 
 // An event's own program: its sessions, each inside one of its bookings.
@@ -152,7 +159,11 @@ const picked: Schedule = scheduleSchema.parse({
     name: optional(e.name),
   })),
   sessions: placed.sessions,
-  evening: raw.evening.map((e) => ({ day: e.day, label: text(e.label), event: e.event })),
+  evening: raw.evening.map((e) => ({
+    day: e.day,
+    label: text(e.detail ? `${e.label}, ${e.detail}` : e.label),
+    event: e.event,
+  })),
 });
 
 const problems = integrityProblems(picked);
