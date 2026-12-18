@@ -225,8 +225,17 @@
       "day": "tue",
       "room": "physics-aud",
       "start": "14:00",
+      "end": "15:30",
+      "event": "ace",
+      "label": "Marking and AI"
+    },
+    {
+      "day": "tue",
+      "room": "physics-aud",
+      "start": "16:00",
       "end": "17:30",
-      "event": "ace"
+      "event": "ace",
+      "label": "Student support"
     },
     {
       "day": "tue",
@@ -270,8 +279,25 @@
       "day": "wed",
       "room": "physics-aud",
       "start": "10:30",
+      "end": "12:30",
+      "event": "ace",
+      "label": "Students and LLMs"
+    },
+    {
+      "day": "wed",
+      "room": "physics-aud",
+      "start": "13:30",
+      "end": "15:00",
+      "event": "ace",
+      "label": "Hands-on learning"
+    },
+    {
+      "day": "wed",
+      "room": "physics-aud",
+      "start": "15:30",
       "end": "17:00",
-      "event": "ace"
+      "event": "ace",
+      "label": "New technologies"
     },
     {
       "day": "wed",
@@ -312,15 +338,65 @@
       "day": "thu",
       "room": "physics-aud",
       "start": "09:00",
+      "end": "10:30",
+      "event": "ace",
+      "label": "Policy and curriculum"
+    },
+    {
+      "day": "thu",
+      "room": "physics-aud",
+      "start": "11:00",
+      "end": "12:30",
+      "event": "ace",
+      "label": "Databases and tools"
+    },
+    {
+      "day": "thu",
+      "room": "physics-aud",
+      "start": "13:30",
+      "end": "15:00",
+      "event": "ace",
+      "label": "Student perception"
+    },
+    {
+      "day": "thu",
+      "room": "physics-aud",
+      "start": "15:30",
       "end": "17:00",
-      "event": "ace"
+      "event": "ace",
+      "label": "SIGCSE meeting"
     },
     {
       "day": "fri",
       "room": "physics-aud",
       "start": "09:00",
+      "end": "10:30",
+      "event": "ace",
+      "label": "CS Unplugged"
+    },
+    {
+      "day": "fri",
+      "room": "physics-aud",
+      "start": "11:00",
+      "end": "12:30",
+      "event": "ace",
+      "label": "Introductory programming"
+    },
+    {
+      "day": "fri",
+      "room": "physics-aud",
+      "start": "13:30",
+      "end": "15:00",
+      "event": "ace",
+      "label": "Alternative assessments"
+    },
+    {
+      "day": "fri",
+      "room": "physics-aud",
+      "start": "15:30",
       "end": "17:00",
-      "event": "ace"
+      "event": "ace",
+      "label": "Conference wrap-up"
     },
     {
       "day": "thu",
