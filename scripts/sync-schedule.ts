@@ -3,13 +3,22 @@
 //   pnpm sync [path/to/schedule.json]
 //
 // The planning repo's `program/schedule.json` is the one source for days,
-// rooms, sessions and times. This writes an allow-list of its fields to
-// `src/data/schedule.json`; the committee-facing blurbs, capacities and notes
-// stay behind. Public descriptions live in `src/content/events/`.
+// rooms, bookings and times, and the event program files it names (such as
+// `program/events/ace.yaml`) for sessions, chairs and papers. This writes an
+// allow-list of their fields to `src/data/schedule.json`; the committee-facing
+// blurbs, capacities and notes stay behind. Public descriptions live in
+// `src/content/events/`.
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "astro/zod";
-import { integrityProblems, type Schedule, scheduleSchema } from "../src/lib/schedule.ts";
+import { parse as parseYaml } from "yaml";
+import {
+  integrityProblems,
+  placeSessions,
+  type Schedule,
+  scheduleSchema,
+  type Session,
+} from "../src/lib/schedule.ts";
 
 const YEAR = 2027;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -48,9 +57,10 @@ const sourceSchema = z.object({
       label: z.string(),
       group: z.string(),
       name: z.string().optional(),
+      program: z.string().optional(),
     }),
   ),
-  sessions: z.array(
+  bookings: z.array(
     z.object({
       day: z.string(),
       room: z.string(),
@@ -63,7 +73,70 @@ const sourceSchema = z.object({
   evening: z.array(z.object({ day: z.string(), label: z.string(), event: z.string().optional() })),
 });
 
+// An event's own program: its sessions, each inside one of its bookings.
+const programSchema = z.object({
+  room: z.string().optional(),
+  sessions: z.array(
+    z.object({
+      day: z.string(),
+      room: z.string().optional(),
+      start: z.string(),
+      end: z.string(),
+      title: z.string(),
+      chair: z.string().optional(),
+      talks: z
+        .array(
+          z.object({
+            title: z.string(),
+            authors: z.array(z.string()).optional(),
+            presenter: z.string().optional(),
+            time: z.string().optional(),
+          }),
+        )
+        .optional(),
+    }),
+  ),
+});
+
 const raw = sourceSchema.parse(JSON.parse(readFileSync(source, "utf-8")));
+
+const listed: Session[] = raw.events.flatMap((e) => {
+  if (!e.program) return [];
+  const file = path.resolve(path.dirname(source), e.program);
+  const program = programSchema.parse(parseYaml(readFileSync(file, "utf-8")));
+  return program.sessions.map((s) => {
+    const room = s.room ?? program.room;
+    if (!room) throw new Error(`${file}: ${s.day} ${s.start} has no room`);
+    return {
+      day: s.day,
+      room,
+      start: s.start,
+      end: s.end,
+      event: e.key,
+      label: text(s.title),
+      chair: optional(s.chair),
+      talks: s.talks?.map((t) => ({
+        title: text(t.title),
+        authors: t.authors?.map(text),
+        presenter: optional(t.presenter),
+        time: t.time,
+      })),
+    };
+  });
+});
+
+const bookings: Session[] = raw.bookings.map((s) => ({
+  day: s.day,
+  room: s.room,
+  start: s.start,
+  end: s.end,
+  event: s.event,
+  label: optional(s.label),
+}));
+const placed = placeSessions(bookings, listed);
+if (placed.problems.length) {
+  throw new Error(`program files don't fit the bookings:\n  ${placed.problems.join("\n  ")}`);
+}
 
 const picked: Schedule = scheduleSchema.parse({
   days: raw.days.map((d) => ({ key: d.key, label: d.label, date: isoDate(d.date) })),
@@ -78,14 +151,7 @@ const picked: Schedule = scheduleSchema.parse({
     group: e.group,
     name: optional(e.name),
   })),
-  sessions: raw.sessions.map((s) => ({
-    day: s.day,
-    room: s.room,
-    start: s.start,
-    end: s.end,
-    event: s.event,
-    label: optional(s.label),
-  })),
+  sessions: placed.sessions,
   evening: raw.evening.map((e) => ({ day: e.day, label: text(e.label), event: e.event })),
 });
 

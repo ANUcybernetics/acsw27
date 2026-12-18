@@ -7,6 +7,15 @@ import { SLOT_MINUTES, toMinutes } from "./time.ts";
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "expected HH:MM");
 const dayKey = z.string().min(1);
 
+/** A paper or talk inside a session, as an event's program file lists it. */
+export const talkSchema = z.object({
+  title: z.string(),
+  authors: z.array(z.string()).optional(),
+  /** Who gives the talk, when not every author does. */
+  presenter: z.string().optional(),
+  time: time.optional(),
+});
+
 export const scheduleSchema = z.object({
   days: z.array(
     z.object({
@@ -34,6 +43,8 @@ export const scheduleSchema = z.object({
       end: time,
       event: z.string(),
       label: z.string().optional(),
+      chair: z.string().optional(),
+      talks: z.array(talkSchema).optional(),
     }),
   ),
   evening: z.array(z.object({ day: dayKey, label: z.string(), event: z.string().optional() })),
@@ -44,6 +55,7 @@ export type Day = Schedule["days"][number];
 export type Room = Schedule["rooms"][number];
 export type ProgramEvent = Schedule["events"][number];
 export type Session = Schedule["sessions"][number];
+export type Talk = z.infer<typeof talkSchema>;
 
 /** "Monday 1 February" from a day's ISO date. */
 export function formatDate(day: Day): string {
@@ -81,6 +93,8 @@ export interface SessionSlot {
   title: string;
   /** The event's full name, when the title is only its short label. */
   subtitle?: string;
+  chair?: string;
+  talks: Talk[];
   /** 1-based room column, and how many columns the block covers. */
   column: number;
   span: number;
@@ -156,6 +170,8 @@ export function planDay(schedule: Schedule, dayKeyWanted: string): DayPlan {
       room,
       title: session.label ?? event.label,
       subtitle: session.label ? event.label : event.name,
+      chair: session.chair,
+      talks: session.talks ?? [],
       column: alone ? 1 : column,
       span: alone ? rooms.length : 1,
     };
@@ -200,6 +216,33 @@ export function sessionsFor(schedule: Schedule, eventKey: string): (SessionSlot 
       .slots.filter((s): s is SessionSlot => s.kind === "session" && s.event.key === eventKey)
       .map((s) => ({ ...s, day })),
   );
+}
+
+const within = (inner: Session, outer: Session) =>
+  inner.event === outer.event &&
+  inner.day === outer.day &&
+  inner.room === outer.room &&
+  toMinutes(outer.start) <= toMinutes(inner.start) &&
+  toMinutes(inner.end) <= toMinutes(outer.end);
+
+/**
+ * The sessions to show, from the planning file's room bookings and the
+ * sessions events list in their own program files. A listed session replaces
+ * the booking it sits inside; a booking with none is shown whole. A listed
+ * session outside every booking of its event is a problem.
+ */
+export function placeSessions(
+  bookings: Session[],
+  listed: Session[],
+): { sessions: Session[]; problems: string[] } {
+  const problems = listed
+    .filter((s) => !bookings.some((b) => within(s, b)))
+    .map((s) => `${s.event} ${s.day} ${s.start} (${s.label}) is outside every ${s.event} booking`);
+  const sessions = bookings.flatMap((b) => {
+    const mine = listed.filter((s) => within(s, b));
+    return mine.length ? mine : [b];
+  });
+  return { sessions, problems };
 }
 
 /** Cross-reference checks the schema can't express. Returns the problems found. */

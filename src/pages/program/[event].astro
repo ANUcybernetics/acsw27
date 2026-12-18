@@ -26,6 +26,8 @@ const evenings = schedule.evening
   .filter((d) => d !== undefined);
 const dayByKey = new Map(schedule.days.map((d) => [d.key, d]));
 const agendaDays = Map.groupBy(agenda, (item) => item.day);
+// Sessions with a chair or papers to list, from the event's program file.
+const detailed = sessions.filter((s) => s.chair || s.talks.length > 0);
 ---
 
 <Layout title={title} description={summary}>
@@ -48,6 +50,29 @@ const agendaDays = Map.groupBy(agenda, (item) => item.day);
   </ul>
 
   <Content />
+
+  {detailed.length > 0 && (
+    <>
+      <h2>Sessions</h2>
+      {detailed.map((s) => <section class="event-program">
+        <h3>{s.title}</h3>
+        <p class="event-program-when">
+          {formatDate(s.day)}, {formatRange(s.start, s.end)},
+          {s.room.name}{s.chair && <>. Chair: {s.chair}</>}
+        </p>
+        {s.talks.length > 0 && <ol class="event-talks">
+          {s.talks.map((t) => <li>
+            {t.time && <span class="agenda-time">{formatTime(toMinutes(t.time))}</span>}
+            <span class="talk-title">{t.title}</span>
+            {t.authors && t.authors.length > 0 && <span class="talk-authors">
+              {t.authors.join(", ")}
+              {t.presenter && <> (presenting: {t.presenter})</>}
+            </span>}
+          </li>)}
+        </ol>}
+      </section>)}
+    </>
+  )}
 
   {agenda.length > 0 && (
     <>

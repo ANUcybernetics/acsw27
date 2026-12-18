@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   filterTracks,
   integrityProblems,
+  placeSessions,
   planDay,
   type Schedule,
+  type Session,
   sessionsFor,
 } from "../src/lib/schedule.ts";
 
@@ -122,5 +124,37 @@ describe("integrityProblems", () => {
     expect(problems).toContain("unknown event zzz");
     expect(problems).toContain("16:03 is off the 5-minute grid");
     expect(problems).toContain("tue big: 10:30 and 16:03 overlap");
+  });
+});
+
+describe("placeSessions", () => {
+  const booking: Session = { day: "tue", room: "big", start: "10:30", end: "17:00", event: "aaa" };
+  const other: Session = { day: "tue", room: "small", start: "10:30", end: "17:00", event: "bbb" };
+  const talk = { title: "A paper", authors: ["A. Author"] };
+  const morning: Session = {
+    day: "tue",
+    room: "big",
+    start: "10:30",
+    end: "12:30",
+    event: "aaa",
+    label: "Morning",
+    chair: "C. Chair",
+    talks: [talk],
+  };
+
+  it("replaces a booking with the listed sessions inside it", () => {
+    const { sessions, problems } = placeSessions([booking, other], [morning]);
+    expect(problems).toEqual([]);
+    expect(sessions).toEqual([morning, other]);
+  });
+
+  it("keeps a booking whole when its event lists nothing inside it", () => {
+    expect(placeSessions([booking, other], []).sessions).toEqual([booking, other]);
+  });
+
+  it("reports a listed session outside its event's bookings", () => {
+    const stray = { ...morning, start: "09:00" };
+    const wrongEvent = { ...morning, event: "bbb", room: "big" };
+    expect(placeSessions([booking, other], [stray, wrongEvent]).problems).toHaveLength(2);
   });
 });

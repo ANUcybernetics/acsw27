@@ -795,6 +795,27 @@
   color: var(--at-text-secondary);
 }
 
+.event-program-when {
+  margin-block-start: 0;
+  font-size: var(--at-font-size-sm);
+  color: var(--at-text-secondary);
+}
+
+.event-talks {
+  display: grid;
+  gap: 0.6rem;
+  padding-inline-start: 1.5rem;
+}
+
+.event-talks li {
+  display: grid;
+}
+
+.talk-authors {
+  font-size: var(--at-font-size-sm);
+  color: var(--at-text-secondary);
+}
+
 /* ---------- Home ---------- */
 
 .home-hero {
